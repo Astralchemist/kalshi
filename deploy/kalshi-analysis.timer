@@ -1,0 +1,7 @@
+[Unit]
+Description=Run Kalshi analysis checkpoint every 2h
+[Timer]
+OnActiveSec=1h
+OnUnitActiveSec=2h
+[Install]
+WantedBy=timers.target

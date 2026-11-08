@@ -1,0 +1,56 @@
+xsec snapshots: 106 | span 84.4 min
+
+================================================================================
+ANCHOR 1: IMPLIED TEMPERATURE DISTRIBUTION (latest snapshot)
+================================================================================
+city / event                        implied mean  implied sd   sum p  coherence
+KXHIGHCHI -26SEP21                        65.12F       1.16F   0.980         OK
+KXHIGHCHI -26SEP22                        62.02F       2.48F   1.045         OK
+KXHIGHLAX -26SEP21                        76.94F       1.35F   1.030         OK
+KXHIGHLAX -26SEP22                        76.49F       2.05F   1.065       wide
+KXHIGHMIA -26SEP21                        87.91F       1.13F   1.040         OK
+KXHIGHMIA -26SEP22                        88.19F       1.85F   0.995         OK
+KXHIGHNY -26SEP21                         70.65F       0.94F   1.025         OK
+KXHIGHNY -26SEP22                         63.88F       2.17F   1.005         OK
+KXHIGHTATL -26SEP21                       91.34F       1.17F   1.035         OK
+KXHIGHTATL -26SEP22                       88.04F       2.49F   0.980         OK
+KXHIGHTDAL -26SEP21                       96.87F       1.83F   1.025         OK
+KXHIGHTDAL -26SEP22                       95.21F       2.22F   1.035         OK
+
+================================================================================
+ANCHOR 2: TREND — drift of implied mean & collapse of sd
+================================================================================
+city / event                         Δmean/hr    Δsd/hr    direction          state
+KXHIGHCHI -26SEP21                     +1.16F    -0.46F      warming      RESOLVING
+KXHIGHCHI -26SEP22                     -0.27F    +0.00F      cooling         stable
+KXHIGHLAX -26SEP21                     +0.30F    -0.03F      warming         stable
+KXHIGHLAX -26SEP22                     +0.02F    +0.01F         flat         stable
+KXHIGHMIA -26SEP21                     -0.57F    -0.21F      cooling      RESOLVING
+KXHIGHMIA -26SEP22                     +0.18F    -0.10F      warming      RESOLVING
+KXHIGHNY -26SEP21                      -0.15F    -0.20F      cooling      RESOLVING
+KXHIGHNY -26SEP22                      -0.06F    -0.03F      cooling         stable
+KXHIGHTATL -26SEP21                    +0.16F    -0.08F      warming      RESOLVING
+KXHIGHTATL -26SEP22                    -0.27F    -0.06F      cooling      RESOLVING
+KXHIGHTDAL -26SEP21                    +0.12F    +0.02F      warming         stable
+KXHIGHTDAL -26SEP22                    +0.03F    -0.02F         flat         stable
+
+================================================================================
+COOLDOWN: order-flow imbalance by hour (inventory-event risk)
+================================================================================
+ hour UTC     yes c      no c   imbalance  trades         flag
+      13h      5900      3995      +0.19     255             
+      14h     11440      3437      +0.54     482        watch
+      15h     30825      7171      +0.62    1346     COOLDOWN
+      16h     24399     14729      +0.25    1656             
+      17h      2105       895      +0.40     205        watch
+
+  imbalance = (yes-no)/total taker contracts. |imb|>0.60 means flow is
+  overwhelmingly one-sided -> a maker accumulates inventory fast. pull quotes.
+
+================================================================================
+ANCHOR 3: TRUE ARB CHECK (sum of ASKS to own every outcome)
+================================================================================
+city / event                        buy-all cost  sell-all rev     edge     signal
+KXHIGHCHI -26SEP21                       1.0200       0.9400 +0.0000           
+KXHIGHCHI -26SEP22                       1.0800       1.0100 +0.0100   ARB SELL
+Shell cwd was reset to /Users/bob

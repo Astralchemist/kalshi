@@ -1,0 +1,7 @@
+[Unit]
+Description=One-shot: Kalshi capture done reminder
+[Timer]
+OnCalendar=2026-11-13 06:20:00 UTC
+Persistent=true
+[Install]
+WantedBy=timers.target

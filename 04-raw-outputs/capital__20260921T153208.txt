@@ -1,0 +1,34 @@
+strike                            mid    bidsz    asksz  tob tot
+KXHIGHTATL-26SEP21-T89          0.030    157.0     14.8    171.8
+KXHIGHLAX-26SEP21-B79.5         0.050     91.0    291.6    382.6
+KXHIGHLAX-26SEP21-B73.5         0.025     99.7     37.0    136.7
+KXHIGHLAX-26SEP21-B77.5         0.485      9.0     50.0     59.0
+KXHIGHMIA-26SEP21-B84.5         0.005      0.0 166463.4 166463.4
+KXHIGHTATL-26SEP21-B89.5        0.335     63.5     29.0     92.5
+KXHIGHMIA-26SEP21-T91           0.025    137.0     88.0    225.0
+KXHIGHMIA-26SEP21-B88.5         0.420     40.5     85.0    125.5
+KXHIGHTATL-26SEP21-B91.5        0.505     54.0     12.0     66.0
+
+median top-of-book total size: 137 contracts | median mid 0.050
+
+======================================================================
+CAPITAL TO HOLD 10% OF QUEUE ACROSS 94 STRIKES
+======================================================================
+contracts to post per side per strike : 6.8
+collateral locked in resting quotes    : $643
+inventory buffer (5% of 30,000 c/day)   : $1,500
+
+  bare minimum         capital $    2,143 | net $60/day | $21,900/yr | ROC 1022.1%/yr
+
+  prudent 2x           capital $    4,285 | net $60/day | $21,900/yr | ROC  511.1%/yr
+
+  3x drawdown buffer   capital $    6,428 | net $60/day | $21,900/yr | ROC  340.7%/yr
+
+======================================================================
+THE CEILING IS FLOW, NOT CAPITAL
+======================================================================
+    10% of ALL complex flow -> $    60/day  needs ~$4,285 capital
+    25% of ALL complex flow -> $   150/day  needs ~$10,713 capital
+    50% of ALL complex flow -> $   300/day  needs ~$21,426 capital
+   100% of ALL complex flow -> $   600/day  needs ~$42,853 capital
+Shell cwd was reset to /Users/bob

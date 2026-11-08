@@ -1,0 +1,52 @@
+=== 2026-11-05 05:38 UTC | books=42,570 trades=1,129 markets=11 span=1.27h ===
+
+MARKOUT (cents, taker view; positive = maker adversely selected)
+ horizon       n     mean           95% CI   median     %>0  signif
+     30s     117    0.410 [ 0.210, 0.611]   -0.000   33.3%     YES
+     60s     116    0.379 [ 0.172, 0.587]   -0.000   31.9%     YES
+    120s     116    0.198 [ 0.032, 0.364]    0.000   25.9%     YES
+    300s     116    0.168 [ 0.014, 0.322]    0.000   29.3%     YES
+
+STABILIZATION
+    30s: n=117<500; CI±0.201>0.05
+    60s: n=116<500; CI±0.207>0.05
+   120s: n=116<500; CI±0.166>0.05
+   300s: n=116<500; CI±0.154>0.05
+  => not yet stable
+
+BY HOUR (UTC) (markout@120s)
+  bucket                          n     mean           95% CI     %>0
+  05:00                          67    0.485 [ 0.232, 0.738]   44.8%
+  04:00                          49   -0.194 [-0.315,-0.073]    0.0%
+
+BY MID-PRICE BUCKET (markout@120s)
+  bucket                          n     mean           95% CI     %>0
+  centre 0.35-0.65              106    0.217 [ 0.036, 0.398]   28.3%
+
+BY TRADE SIZE (markout@120s)
+  bucket                          n     mean           95% CI     %>0
+  20-99                          29    0.655 [ 0.347, 0.963]   48.3%
+  5-19                           25    0.160 [-0.312, 0.632]   28.0%
+  1-4                            54   -0.028 [-0.227, 0.172]   14.8%
+
+BY CITY (markout@120s)
+  bucket                          n     mean           95% CI     %>0
+  KXHIGHLAX                      46    0.652 [ 0.283, 1.021]   58.7%
+  KXHIGHTATL                     21   -0.095 [-0.181,-0.009]    0.0%
+  KXHIGHNY                       32   -0.172 [-0.255,-0.088]    0.0%
+
+BY TAKER SIDE (markout@120s)
+  bucket                          n     mean           95% CI     %>0
+  no                             70    0.500 [ 0.297, 0.703]   38.6%
+  yes                            46   -0.261 [-0.486,-0.035]    6.5%
+
+DEPTH WITHDRAWAL BEFORE QUOTE MOVES
+  before move: +1.0% (n=105, CI±4.0)
+  no move:     +5.8% (n=42432, CI±1.6)
+  => no significant pre-move withdrawal
+
+TRADE -> QUOTE-MOVE COUPLING
+  quote moved:        105 intervals,  10.5% had a trade
+  quote unchanged:  42454 intervals,   0.1% had a trade   (lift 108.5x)
+
+[logged to leaks_history.jsonl]

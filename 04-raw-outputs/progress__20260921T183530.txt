@@ -1,0 +1,14 @@
+=== PROGRESS TO A VERDICT ===
+
+ horizon   n now    CI now   target   n needed   x more
+     30s   1,705    0.063c   0.050c      2,741     1.6x
+     60s   1,705    0.075c   0.050c      3,875     2.3x
+    120s   1,645    0.088c   0.050c      5,117     3.1x
+    300s   1,432    0.158c   0.050c     14,287    10.0x
+
+elapsed 3.2h of 24h (13%)
+trades 6,608 at 2,050/hr -> ~49,195 by 24h
+
+projected 120s: n~12,247  CI~±0.032c
+  -> REACHES ±0.05 target
+Shell cwd was reset to /Users/bob

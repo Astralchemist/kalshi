@@ -1,0 +1,67 @@
+xsec snapshots: 1552 | span 822.0 min
+
+================================================================================
+ANCHOR 1: IMPLIED TEMPERATURE DISTRIBUTION (latest snapshot)
+================================================================================
+city / event                        implied mean  implied sd   sum p  coherence
+KXHIGHCHI -26NOV05                        55.61F       0.87F   0.990         OK
+KXHIGHCHI -26NOV06                        49.35F       2.08F   1.035         OK
+KXHIGHLAX -26NOV05                        78.06F       1.35F   1.050         OK
+KXHIGHLAX -26NOV06                        81.90F       1.58F   0.980         OK
+KXHIGHMIA -26NOV05                        85.19F       1.15F   1.030         OK
+KXHIGHMIA -26NOV06                        86.36F       1.32F   1.010         OK
+KXHIGHNY -26NOV05                         71.69F       1.33F   1.025         OK
+KXHIGHNY -26NOV06                         66.33F       2.09F   0.995         OK
+KXHIGHTATL -26NOV05                       80.12F       1.31F   1.040         OK
+KXHIGHTATL -26NOV06                       74.57F       1.61F   0.965         OK
+KXHIGHTDAL -26NOV05                       80.87F       1.27F   1.045         OK
+KXHIGHTDAL -26NOV06                       71.02F       2.12F   1.010         OK
+
+================================================================================
+ANCHOR 2: TREND — drift of implied mean & collapse of sd
+================================================================================
+city / event                         Δmean/hr    Δsd/hr    direction          state
+KXHIGHCHI -26NOV05                     +0.17F    -0.06F      warming      RESOLVING
+KXHIGHCHI -26NOV06                     +0.19F    -0.18F      warming      RESOLVING
+KXHIGHLAX -26NOV05                     -0.02F    -0.01F         flat         stable
+KXHIGHLAX -26NOV06                     -0.38F    -0.40F      cooling      RESOLVING
+KXHIGHMIA -26NOV05                     -0.09F    -0.02F      cooling         stable
+KXHIGHMIA -26NOV06                     -0.01F    -0.22F         flat      RESOLVING
+KXHIGHNY -26NOV05                      +0.17F    -0.06F      warming      RESOLVING
+KXHIGHNY -26NOV06                      -1.34F    -0.58F      cooling      RESOLVING
+KXHIGHTATL -26NOV05                    +0.30F    -0.04F      warming         stable
+KXHIGHTATL -26NOV06                    +0.35F    -0.75F      warming      RESOLVING
+KXHIGHTDAL -26NOV05                    +0.08F    -0.03F      warming         stable
+KXHIGHTDAL -26NOV06                    -0.09F    -0.15F      cooling      RESOLVING
+
+================================================================================
+COOLDOWN: order-flow imbalance by hour (inventory-event risk)
+================================================================================
+ hour UTC     yes c      no c   imbalance  trades         flag
+       0h     11287      1173      +0.81      65     COOLDOWN
+       1h      7477      3799      +0.33     199             
+       2h      9899      2371      +0.61     179     COOLDOWN
+       3h     11453      6270      +0.29     207             
+       4h      6691      3453      +0.32     200             
+       5h      3778      3658      +0.02     288             
+       6h      5807      2521      +0.39     357             
+       7h      6608      1287      +0.67     253     COOLDOWN
+       8h      2550        56      +0.96      29     COOLDOWN
+       9h      2183         0      +1.00       8             
+      10h      6449      1803      +0.56     338        watch
+      11h      8350      1466      +0.70     480     COOLDOWN
+      12h     10487      4041      +0.44     843        watch
+      13h     27164      5756      +0.65    1348     COOLDOWN
+      14h     17161      8842      +0.32    1691             
+      15h     28707     11530      +0.43    1953        watch
+      16h     19049      9033      +0.36    1790             
+      17h     36078     18133      +0.33    2988             
+      18h      9621      2271      +0.62     259     COOLDOWN
+      19h     20302       591      +0.94      71     COOLDOWN
+      20h     35380     16286      +0.37     439             
+      21h      8188      4986      +0.24     181             
+      22h      9735      3342      +0.49      70        watch
+      23h      3929      1413      +0.47      56        watch
+
+  imbalance = (yes-no)/total taker contracts. |imb|>0.60 means flow is
+  overwhelmingly one-sided -> a maker accumulates inventory fast. pull quotes.

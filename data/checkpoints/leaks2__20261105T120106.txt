@@ -1,0 +1,62 @@
+=== 2026-11-05 12:01 UTC | books=251,067 trades=3,595 markets=26 span=7.65h ===
+
+MARKOUT (cents, taker view; positive = maker adversely selected)
+ horizon       n     mean           95% CI   median     %>0  signif
+     30s     874    0.188 [ 0.134, 0.243]    0.000   26.8%     YES
+     60s     872    0.223 [ 0.160, 0.286]    0.000   31.2%     YES
+    120s     864    0.209 [ 0.134, 0.285]    0.000   33.1%     YES
+    300s     846    0.393 [ 0.291, 0.495]    0.000   40.3%     YES
+
+STABILIZATION
+    30s: CI±0.054>0.05; Δ vs last=+0.048c
+    60s: CI±0.063>0.05; Δ vs last=+0.059c
+   120s: CI±0.075>0.05; Δ vs last=+0.000c
+   300s: CI±0.102>0.05; Δ vs last=+0.154c
+  => not yet stable
+
+BY HOUR (UTC) (markout@120s)
+  bucket                          n     mean           95% CI     %>0
+  07:00                          73    0.548 [ 0.283, 0.813]   34.2%
+  05:00                          87    0.391 [ 0.192, 0.590]   36.8%
+  11:00                         368    0.279 [ 0.132, 0.425]   45.9%
+  10:00                         195    0.079 [-0.014, 0.173]   23.1%
+  06:00                          81    0.068 [-0.065, 0.201]   17.3%
+  04:00                          49   -0.194 [-0.315,-0.073]    0.0%
+
+BY MID-PRICE BUCKET (markout@120s)
+  bucket                          n     mean           95% CI     %>0
+  low 0.10-0.35                 130    0.642 [ 0.439, 0.846]   57.7%
+  extreme <0.10                 129    0.163 [ 0.073, 0.252]   27.1%
+  centre 0.35-0.65              605    0.126 [ 0.032, 0.221]   29.1%
+
+BY TRADE SIZE (markout@120s)
+  bucket                          n     mean           95% CI     %>0
+  20-99                         165    0.276 [ 0.084, 0.468]   40.6%
+  5-19                          329    0.252 [ 0.131, 0.373]   35.0%
+  100+                           33    0.197 [-0.214, 0.608]   21.2%
+  1-4                           337    0.136 [ 0.024, 0.249]   28.8%
+
+BY CITY (markout@120s)
+  bucket                          n     mean           95% CI     %>0
+  KXHIGHTDAL                     28    1.393 [ 0.771, 2.015]   42.9%
+  KXHIGHAUS                      86    0.552 [ 0.309, 0.796]   31.4%
+  KXHIGHNY                      362    0.180 [ 0.046, 0.313]   40.1%
+  KXHIGHLAX                     304    0.115 [ 0.020, 0.210]   30.6%
+  KXHIGHTBOS                     48   -0.073 [-0.246, 0.100]   18.8%
+  KXHIGHTATL                     22   -0.091 [-0.173,-0.008]    0.0%
+
+BY TAKER SIDE (markout@120s)
+  bucket                          n     mean           95% CI     %>0
+  no                            264    0.366 [ 0.236, 0.496]   43.2%
+  yes                           600    0.141 [ 0.050, 0.232]   28.7%
+
+DEPTH WITHDRAWAL BEFORE QUOTE MOVES
+  before move: +42.1% (n=523, CI±54.2)
+  no move:     +2.3% (n=234210, CI±0.6)
+  => no significant pre-move withdrawal
+
+TRADE -> QUOTE-MOVE COUPLING
+  quote moved:        523 intervals,  17.2% had a trade
+  quote unchanged: 250518 intervals,   0.1% had a trade   (lift 145.6x)
+
+[logged to leaks_history.jsonl]

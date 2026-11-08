@@ -1,0 +1,36 @@
+xsec snapshots: 1 | span 0.0 min
+
+================================================================================
+ANCHOR 1: IMPLIED TEMPERATURE DISTRIBUTION (latest snapshot)
+================================================================================
+city / event                        implied mean  implied sd   sum p  coherence
+KXHIGHCHI -26SEP21                        63.49F       1.81F   1.040         OK
+KXHIGHCHI -26SEP22                        62.39F       2.48F   1.040         OK
+KXHIGHLAX -26SEP21                        76.52F       1.39F   1.050         OK
+KXHIGHLAX -26SEP22                        76.45F       2.04F   1.050         OK
+KXHIGHMIA -26SEP21                        88.71F       1.43F   1.000         OK
+KXHIGHMIA -26SEP22                        87.94F       1.99F   0.965         OK
+KXHIGHNY -26SEP21                         70.86F       1.22F   1.040         OK
+KXHIGHNY -26SEP22                         63.96F       2.21F   1.025         OK
+KXHIGHTATL -26SEP21                       91.12F       1.29F   1.065       wide
+KXHIGHTATL -26SEP22                       88.42F       2.57F   0.955         OK
+KXHIGHTDAL -26SEP21                       96.70F       1.80F   1.070       wide
+KXHIGHTDAL -26SEP22                       95.17F       2.25F   1.030         OK
+
+================================================================================
+ANCHOR 2: TREND — drift of implied mean & collapse of sd
+================================================================================
+  (need >=3 snapshots; recorder just started)
+
+================================================================================
+COOLDOWN: order-flow imbalance by hour (inventory-event risk)
+================================================================================
+ hour UTC     yes c      no c   imbalance  trades         flag
+      13h      5602      3478      +0.23     164             
+      14h      7241      2768      +0.45     386        watch
+      15h     16684      4725      +0.56     888        watch
+      16h      1797      1650      +0.04     143             
+
+  imbalance = (yes-no)/total taker contracts. |imb|>0.60 means flow is
+  overwhelmingly one-sided -> a maker accumulates inventory fast. pull quotes.
+Shell cwd was reset to /Users/bob

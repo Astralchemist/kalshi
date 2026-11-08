@@ -1,0 +1,15 @@
+# bulky or live data: described in DATA_MANIFEST.tsv, regenerate with tools/validate_data.py
+/data/*
+!/data/final/
+!/data/checkpoints/
+!/data/leaks_history.jsonl
+!/data/rec3.log
+!/data/xsec.log
+/data2/
+/forecast/candles/
+/forecast/fcst/
+/forecast/cli/
+/forecast/events.jsonl
+*.log
+__pycache__/
+*.pyc

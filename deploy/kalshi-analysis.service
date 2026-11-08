@@ -1,0 +1,6 @@
+[Unit]
+Description=Kalshi analysis checkpoint (leaks2 + anchors)
+[Service]
+Type=oneshot
+WorkingDirectory=%h/kalshi/data
+ExecStart=/bin/sh -c 'mkdir -p checkpoints; ts=$(date -u +%%Y%%m%%dT%%H%%M%%S); python3 %h/kalshi/02-analysis/leaks2.py > checkpoints/leaks2__$ts.txt 2>&1; python3 %h/kalshi/02-analysis/anchors.py > checkpoints/anchors__$ts.txt 2>&1; true'

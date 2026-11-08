@@ -1,0 +1,14 @@
+KALSHI DAILY-TEMP COMPLEX — realistic spread-capture ceiling
+
+ maker share  contracts/day  gross $/day  gross $/yr
+          2%          6,008        30.04      10,965
+          5%         15,021        75.11      27,414
+         10%         30,042       150.21      54,827
+         25%         75,106       375.53     137,068
+         50%        150,212       751.06     274,137
+
+basis: 300,424 contracts traded across 94 active strikes in 24h,
+       half-tick capture = $0.005/contract, BEFORE adverse selection and Kalshi fees.
+capital needed to hold 10% share two-sided across 94 strikes, rough:
+       ~320 contracts/strike/day inventory turn -> low five figures.
+Shell cwd was reset to /Users/bob
