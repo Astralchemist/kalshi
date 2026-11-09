@@ -37,8 +37,8 @@ Status legend: **done**, **running**, **sealed** (frozen, not scored yet), **los
 |---|---|---|---|---|---|---|
 | 12 | 2026-11-08 13:17–13:19 | Collect settled events, Open-Meteo previous-run forecasts, NWS CLI highs | `forecast/collect.py` | Kalshi API, Open-Meteo, IEM | `forecast/events.jsonl`, `fcst/`, `cli/` | done |
 | 13 | 2026-11-08 13:22–13:23 | Pre-registration and scoring script frozen before any price/forecast comparison | `forecast/PREREGISTERED_forecast_vs_market.md`, `compare.py` | none | `forecast/prereg.sha256` | frozen, hashes OK on 11-08 |
-| 14 | 2026-11-08 13:21 → (running) | Hourly candles for 2,986 in-window events | `collect.py candles` | Kalshi API | `forecast/candles/`, `forecast/candles.log` | **running** |
-| 15 | after run 14 finishes | `compare.py --selftest` (counts only), then **one** run of `compare.py` | `forecast/compare.py` | all of the above | save to `04-raw-outputs/forecast_vs_market_<date>.txt` | not run |
+| 14 | 2026-11-08 13:21 → (running) | Hourly candles for 2,986 in-window events | `collect.py candles` | Kalshi API | `forecast/candles/`, `forecast/candles.log` | done 2026-11-08 ~19:56: 2,986/2,986 events, 0 failures in log |
+| 15 | 2026-11-09 13:17 | Prereg hashes re-checked OK; `compare.py --selftest` (2,985 events, 5,953 decisions), then the **one** scoring run | `forecast/compare.py` | all of the above | `04-raw-outputs/forecast_vs_market_20261109_1317.txt` | **REJECTED** (P1, P2, P3 all FAIL). Holdout -2.62c/contract, 95% [-3.38, -1.86], n=10,654; discovery -3.24c; null 95th pct -1.84c. Rule dropped, not tuned |
 
 ## Data validation runs
 
