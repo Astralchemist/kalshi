@@ -1,70 +1,70 @@
-# generated 2026-11-08 19:41 UTC by tools/validate_data.py
+# generated 2026-11-20 12:25 UTC by tools/validate_data.py
 path	state	bytes	rows	first	last	sha256	checks
-data/books.jsonl	frozen	122995808	794863	2026-11-05 04:22:11	2026-11-06 09:59:39	8ba916163a4ecba03dae449c5ccb015ebc7f843bca8cc7bab428a8003d455345	tickers=46 bad_lines=0 max_gap_s=19078
-data/trades.jsonl	frozen	5220505	28909	2026-11-03 15:02:14	2026-11-06 09:58:11	d8ff74a2f3175289435a49f6dbb6f2ec910fc09e1380332f30bff32c0c20a1c4	tickers=46 bad_lines=0 dup_id=0 max_gap_s=42468
-data/xsec.jsonl	frozen	37843530	164142	2026-11-05 04:22:09	2026-11-06 09:59:10	287826cff9f561c33390f3fda4c6f26ce3b3c2233f0e70f544ecb526a77a56ab	tickers=108 bad_lines=0 max_gap_s=19079
-data/.rec3.deadline	frozen	11	1	2026-11-13 04:22:00	-	c81ea73110eb4f75d8269d1878356d7e97acd440c27d2485874492f044ed9aa8	recorder deadline (UTC)
-data/.xsec.deadline	frozen	11	1	2026-11-13 04:22:00	-	c81ea73110eb4f75d8269d1878356d7e97acd440c27d2485874492f044ed9aa8	recorder deadline (UTC)
-data2/books.jsonl	LIVE	312742038	2006677	2026-11-06 06:09:53	2026-11-08 19:41:13	-	tickers=70 bad_lines=0 max_gap_s=7
-data2/trades.jsonl	LIVE	8111442	44901	2026-11-05 17:46:03	2026-11-08 19:41:06	-	tickers=70 bad_lines=0 dup_id=0 max_gap_s=1000
-data2/xsec.jsonl	LIVE	92830002	400452	2026-11-06 06:09:51	2026-11-08 19:40:53	-	tickers=162 bad_lines=0 max_gap_s=43
+data/books.jsonl	frozen	122995808	794863	2026-11-05 04:22:11	2026-11-06 09:59:39	-	tickers=46 bad_lines=0 max_gap_s=19078
+data/trades.jsonl	frozen	5220505	28909	2026-11-03 15:02:14	2026-11-06 09:58:11	-	tickers=46 bad_lines=0 dup_id=0 max_gap_s=42468
+data/xsec.jsonl	frozen	37843530	164142	2026-11-05 04:22:09	2026-11-06 09:59:10	-	tickers=108 bad_lines=0 max_gap_s=19079
+data/.rec3.deadline	frozen	11	1	2026-11-13 04:22:00	-	-	recorder deadline (UTC)
+data/.xsec.deadline	frozen	11	1	2026-11-13 04:22:00	-	-	recorder deadline (UTC)
+data2/books.jsonl	LIVE	878643213	5668587	2026-11-06 06:09:53	2026-11-13 06:09:51	-	tickers=158 bad_lines=0 max_gap_s=11
+data2/trades.jsonl	LIVE	22512586	124692	2026-11-05 17:46:03	2026-11-13 06:09:32	-	tickers=158 bad_lines=0 dup_id=0 max_gap_s=7225
+data2/xsec.jsonl	LIVE	261569408	1132644	2026-11-06 06:09:51	2026-11-13 06:09:39	-	tickers=306 bad_lines=0 max_gap_s=43
 data2/.rec3.deadline	LIVE	18	1	2026-11-13 06:09:51	-	-	recorder deadline (UTC)
 data2/.xsec.deadline	LIVE	17	1	2026-11-13 06:09:51	-	-	recorder deadline (UTC)
-forecast/events.jsonl	frozen	1313201	7862	-	-	0e01cd7ae693ae6fb98a3a086d47a0b04874c0a62961008bd534e14db80e0be5	series={'KXHIGHNY': 1916, 'KXHIGHMIA': 1276, 'KXHIGHLAX': 671, 'KXHIGHCHI': 1904, 'KXHIGHTATL': 277, 'KXHIGHTDAL': 270, 'KXHIGHTBOS': 276, 'KXHIGHAUS': 1272} dup=0 events_with_nested_markets=542 (older events are archived; their buckets+results come from candles/*.json, which compare.py uses)
-forecast/candles/	LIVE	255831796	2810	-	-	-	in-window events=2986 missing=176 extra=0 empty_candle_sets=0 no_single_winner=1 (download still running)
-forecast/fcst/KXHIGHAUS.json	frozen	983027	30648	2023-05-10T00:00	2026-11-06T23:00	0696be33c9a9b06359f020129356cb21ba00756b8e2d612d4d7405c211e39cc4	hourly nulls={'temperature_2m_previous_day1': 492, 'temperature_2m_previous_day2': 516}
-forecast/fcst/KXHIGHCHI.json	frozen	1464733	45792	2021-08-18T00:00	2026-11-07T23:00	f49e580729da7c291e7c300ef68c0544e5b9bd6a3f2e224f8d7f231cd58bdd3d	hourly nulls={'temperature_2m_previous_day1': 492, 'temperature_2m_previous_day2': 516}
-forecast/fcst/KXHIGHLAX.json	frozen	636312	19872	2024-08-01T00:00	2026-11-06T23:00	ce5a875712bd17ff40c7759804519b165970120d934b2c2ceca6a56bea3899dd	hourly nulls={'temperature_2m_previous_day1': 0, 'temperature_2m_previous_day2': 0}
-forecast/fcst/KXHIGHMIA.json	frozen	981915	30672	2023-05-10T00:00	2026-11-07T23:00	c72423c6ec3049ecb92f21b26c3d6659ed446a033fef7bf62fddb5613ff2ec1c	hourly nulls={'temperature_2m_previous_day1': 492, 'temperature_2m_previous_day2': 516}
-forecast/fcst/KXHIGHNY.json	frozen	1475522	46104	2021-08-05T00:00	2026-11-07T23:00	bac4fb152717d53d8384a9aabe521a93fb58597ce9ee3b756bdd1d5d5f8ef5a2	hourly nulls={'temperature_2m_previous_day1': 492, 'temperature_2m_previous_day2': 516}
-forecast/fcst/KXHIGHTATL.json	frozen	637108	19896	2024-08-01T00:00	2026-11-07T23:00	0ffda2f0d67cbce76dd36c6d030c06d9fb6833248a1ee319e18913f3814f310b	hourly nulls={'temperature_2m_previous_day1': 0, 'temperature_2m_previous_day2': 0}
-forecast/fcst/KXHIGHTBOS.json	frozen	636831	19896	2024-08-01T00:00	2026-11-07T23:00	42456cbda9ca0dc6656309f5d35defea5ee028da0f7a00ec1002cb262e523568	hourly nulls={'temperature_2m_previous_day1': 0, 'temperature_2m_previous_day2': 0}
-forecast/fcst/KXHIGHTDAL.json	frozen	638101	19896	2024-08-01T00:00	2026-11-07T23:00	2992e4c23cbe0508aa0f42ccc0611c3ff92ff2fba7e8658fd9806baa3a752027	hourly nulls={'temperature_2m_previous_day1': 0, 'temperature_2m_previous_day2': 0}
-forecast/cli/KATL_2021.json	frozen	457980	365	2021-01-01	2021-12-31	6d22c97a8ee469247620ce0b33ccaa0adbc0ca82abc6b5a3e02aa8d011862213	days_with_numeric_high=365
-forecast/cli/KATL_2022.json	frozen	458016	365	2022-01-01	2022-12-31	4eb6e2d359860ac42e9c0afb039055d8e1403a0e056fca00e5155a5c8f9c8866	days_with_numeric_high=365
-forecast/cli/KATL_2023.json	frozen	457893	365	2023-01-01	2023-12-31	6a0fda358bdc9a01b564e0865cf6a7880b7998f1836340fab16b3e84f85a60b0	days_with_numeric_high=365
-forecast/cli/KATL_2024.json	frozen	459139	366	2024-01-01	2024-12-31	1ed67c273c33c42e70fca35698a5dfcd22a21b314e0bf9ac20412b90569b6267	days_with_numeric_high=366
-forecast/cli/KATL_2025.json	frozen	454167	362	2025-01-01	2025-12-31	b97b09a935ec4ee449f54b5d8dd99f248f6ad87f31ccd1cd30978d9f099ce080	days_with_numeric_high=362
-forecast/cli/KATL_2026.json	frozen	390014	311	2026-01-01	2026-11-07	859d6b7802176d26024b6f64db4358cdeba60d002601350e8287fef4503d27b7	days_with_numeric_high=311
-forecast/cli/KAUS_2021.json	frozen	456405	365	2021-01-01	2021-12-31	b35a1bd9c78daf500c41fbd86e01e83974f877da046411c45e31781a80d84a1a	days_with_numeric_high=365
-forecast/cli/KAUS_2022.json	frozen	456354	365	2022-01-01	2022-12-31	446dbaac737ad61849649e52005c38e0facc5c428b91c8423de9504acc99157f	days_with_numeric_high=365
-forecast/cli/KAUS_2023.json	frozen	456330	365	2023-01-01	2023-12-31	c943b5ae1a82f006960b22b0978eb757ab2cf8e6ba735a9947ad6c0501e70a1d	days_with_numeric_high=365
-forecast/cli/KAUS_2024.json	frozen	457550	366	2024-01-01	2024-12-31	090b40e6da803c049ce8f614576bc8bfa144389c828cbfc67b2b74f2d112bf39	days_with_numeric_high=366
-forecast/cli/KAUS_2025.json	frozen	456246	365	2025-01-01	2025-12-31	42ae7d85243448b71198dce015548841a3c0fe1d39b7f7ba7fa26922c3da5882	days_with_numeric_high=365
-forecast/cli/KAUS_2026.json	frozen	388645	311	2026-01-01	2026-11-07	39d2c9a01034f642eb3b608bfc6578ad7f90ae5379df390680774c1f7676a979	days_with_numeric_high=311
-forecast/cli/KBOS_2021.json	frozen	460833	365	2021-01-01	2021-12-31	44e516e8877894ecfe0c53600bb268b1d606de62530e159c2220a491ddd2c5fc	days_with_numeric_high=365
-forecast/cli/KBOS_2022.json	frozen	460834	365	2022-01-01	2022-12-31	53a6d58726e72543331b346046152dc688e4bb7d36891b8a1e906a9727cc86c8	days_with_numeric_high=365
-forecast/cli/KBOS_2023.json	frozen	460967	365	2023-01-01	2023-12-31	b00f80078b47318c648eee90971f539a084ecab3ee7aabf07982b9a52b9a228d	days_with_numeric_high=365
-forecast/cli/KBOS_2024.json	frozen	462002	366	2024-01-01	2024-12-31	63b63ab6bbf17ece869ec07f9fc8dd489d0f92a62adb93b89cb3b6d8d7cc41b4	days_with_numeric_high=366
-forecast/cli/KBOS_2025.json	frozen	458526	363	2025-01-01	2025-12-31	8024439cd0f518b73767847dd281d32a1c951800fef6c8b64e0112575b310328	days_with_numeric_high=363
-forecast/cli/KBOS_2026.json	frozen	392833	311	2026-01-01	2026-11-07	eeb8a39510ab13253805c1d0780c498aa173d05bf963cad3279b9274ed8064a5	days_with_numeric_high=310
-forecast/cli/KDFW_2021.json	frozen	456796	365	2021-01-01	2021-12-31	958515f9b260bf5dc03825576deccefcbf8dc6c3a595a0425cf6fcc0ca6a4555	days_with_numeric_high=365
-forecast/cli/KDFW_2022.json	frozen	456773	365	2022-01-01	2022-12-31	07be5a8532441f4a98330b979b88d0629dd4427410c621026528bb36f9f2589c	days_with_numeric_high=365
-forecast/cli/KDFW_2023.json	frozen	456697	365	2023-01-01	2023-12-31	b45de1b320e6f0ae8289d289d48202f2030801eac430e7c72cde99d5aa83cf19	days_with_numeric_high=365
-forecast/cli/KDFW_2024.json	frozen	457942	366	2024-01-01	2024-12-31	9b4609f34fd13dbebe8b4b9a43eaa0146d19c1512ab8f9439c6051033b19aba7	days_with_numeric_high=366
-forecast/cli/KDFW_2025.json	frozen	451685	361	2025-01-01	2025-12-31	94d83a00dbaf86486d881894cc1afdf1ac47701b62a22706673694eb23f87c5d	days_with_numeric_high=361
-forecast/cli/KDFW_2026.json	frozen	388900	311	2026-01-01	2026-11-07	ec28bc4dac25aa58a1d672f432ea3c925b267cba6e144222f7b497f94d7041f2	days_with_numeric_high=311
-forecast/cli/KLAX_2021.json	frozen	455684	365	2021-01-01	2021-12-31	ef4ab28afd138641701ccf39b70095e26bbdc78f8281386b6b21990fa3941c02	days_with_numeric_high=365
-forecast/cli/KLAX_2022.json	frozen	455962	365	2022-01-01	2022-12-31	b1f430efcf38d41d45bd4ce3a03305a5dcbceb39e6d7b718e980777962c5e0ee	days_with_numeric_high=365
-forecast/cli/KLAX_2023.json	frozen	456661	365	2023-01-01	2023-12-31	ad69c08512ac8ec123fccec85a00fda29a4d693d5159da903232faa65013a0c2	days_with_numeric_high=365
-forecast/cli/KLAX_2024.json	frozen	457643	366	2024-01-01	2024-12-31	da9f1d14d7297bbe3d92f53e5f05afa675e0a86ec89e3ef694e473b8776379c8	days_with_numeric_high=366
-forecast/cli/KLAX_2025.json	frozen	453525	363	2025-01-01	2025-12-31	5eb748bcc2547a9a93ccb282330cf82ead8b1b3961c617bee8d0696b8560deea	days_with_numeric_high=363
-forecast/cli/KLAX_2026.json	frozen	388577	311	2026-01-01	2026-11-07	873633298a0dc05bffe3c9ca24e216c8b171cacda55cb989e17f9f06dc3b7301	days_with_numeric_high=311
-forecast/cli/KMDW_2021.json	frozen	452995	365	2021-01-01	2021-12-31	49be28641b4df6dcb218e188bdc24b77e3e7d9e91bf12d83b9a380f5a480e1d0	days_with_numeric_high=364
-forecast/cli/KMDW_2022.json	frozen	453129	365	2022-01-01	2022-12-31	ec936247337e184ea297d278b1137b98550501631ee82aff58abf10997ae18b4	days_with_numeric_high=365
-forecast/cli/KMDW_2023.json	frozen	452999	365	2023-01-01	2023-12-31	9441b6ea16329e1007e9352cb24e0c07a5b79838451f266dd0e63abda79c807d	days_with_numeric_high=365
-forecast/cli/KMDW_2024.json	frozen	454263	366	2024-01-01	2024-12-31	262d8b391b98f961d97f490341916f1b6bea29ce4f1e136780d9e77e8b2c870d	days_with_numeric_high=366
-forecast/cli/KMDW_2025.json	frozen	453019	365	2025-01-01	2025-12-31	55e27a83d721f2009e0e1769175d266ff9b41a721ec7b3ab8ef1874338bf5f93	days_with_numeric_high=365
-forecast/cli/KMDW_2026.json	frozen	386095	311	2026-01-01	2026-11-07	d8e9f4adc4c80155a4907f6e87ba726952c1269dc037c93e6e78ffe8646c09c4	days_with_numeric_high=311
-forecast/cli/KMIA_2021.json	frozen	457677	365	2021-01-01	2021-12-31	8745e7be67f85a562fd7a1d989a996c907be08a42b79520d568c0cfc91a09c91	days_with_numeric_high=365
-forecast/cli/KMIA_2022.json	frozen	457929	365	2022-01-01	2022-12-31	9a36c337657eead21887d86bf24a49f6a6f448fa3421246d048c9da986c22891	days_with_numeric_high=364
-forecast/cli/KMIA_2023.json	frozen	456210	364	2023-01-01	2023-12-31	b76dbd18c56b27046121b5a871fe2427b46766b1d74a93c311835fc2ddbc9ffb	days_with_numeric_high=363
-forecast/cli/KMIA_2024.json	frozen	458419	366	2024-01-01	2024-12-31	0501947aae1042d2e8fdc47c48b64780bf83134b06b4968f0ccc04c22c4ee334	days_with_numeric_high=365
-forecast/cli/KMIA_2025.json	frozen	455032	363	2025-01-01	2025-12-31	0daaeebf0bf4eb3c613ea05044e7e68b4670a2c9cf0e98df492c9cfe0d8a93bc	days_with_numeric_high=360
-forecast/cli/KMIA_2026.json	frozen	389439	311	2026-01-01	2026-11-07	f8e53f14695b54685fc4524ea86e10dca6608046bacfb29aefa25b957b65b4ec	days_with_numeric_high=310
-forecast/cli/KNYC_2021.json	frozen	458452	365	2021-01-01	2021-12-31	f425f0d426cb71d09d23948fa6fcb27e2ee9a94f2b7a3fbce9fe11235dadd981	days_with_numeric_high=365
-forecast/cli/KNYC_2022.json	frozen	458434	365	2022-01-01	2022-12-31	029fbb65c727ed1d934fb4bd53ecfc80de9b31ff8280c230e3062902ee8b6e08	days_with_numeric_high=365
-forecast/cli/KNYC_2023.json	frozen	458209	365	2023-01-01	2023-12-31	9302fe3fd99682fef53822f4966e97b30323d759655eac3956439cb482fb46a9	days_with_numeric_high=365
-forecast/cli/KNYC_2024.json	frozen	459404	366	2024-01-01	2024-12-31	e1e43286dd33660ecfe14bf6ef439e2603d886d6f326118b46ae569a04feda9b	days_with_numeric_high=366
-forecast/cli/KNYC_2025.json	frozen	455847	363	2025-01-01	2025-12-31	00e697fa5741bcd5f14d4e6a4aaa74d57d8bed623d9b7ee618dc7e235f94d080	days_with_numeric_high=363
-forecast/cli/KNYC_2026.json	frozen	390691	311	2026-01-01	2026-11-07	e31425f288068bede44e3c11dc705508ac01640514c7695da1605abcab5e8d31	days_with_numeric_high=311
+forecast/events.jsonl	frozen	1313201	7862	-	-	-	series={'KXHIGHNY': 1916, 'KXHIGHMIA': 1276, 'KXHIGHLAX': 671, 'KXHIGHCHI': 1904, 'KXHIGHTATL': 277, 'KXHIGHTDAL': 270, 'KXHIGHTBOS': 276, 'KXHIGHAUS': 1272} dup=0 events_with_nested_markets=542 (older events are archived; their buckets+results come from candles/*.json, which compare.py uses)
+forecast/candles/	LIVE	270841709	2986	-	-	-	in-window events=2986 missing=0 extra=0 empty_candle_sets=0 no_single_winner=1 (download still running)
+forecast/fcst/KXHIGHAUS.json	frozen	983027	30648	2023-05-10T00:00	2026-11-06T23:00	-	hourly nulls={'temperature_2m_previous_day1': 492, 'temperature_2m_previous_day2': 516}
+forecast/fcst/KXHIGHCHI.json	frozen	1464733	45792	2021-08-18T00:00	2026-11-07T23:00	-	hourly nulls={'temperature_2m_previous_day1': 492, 'temperature_2m_previous_day2': 516}
+forecast/fcst/KXHIGHLAX.json	frozen	636312	19872	2024-08-01T00:00	2026-11-06T23:00	-	hourly nulls={'temperature_2m_previous_day1': 0, 'temperature_2m_previous_day2': 0}
+forecast/fcst/KXHIGHMIA.json	frozen	981915	30672	2023-05-10T00:00	2026-11-07T23:00	-	hourly nulls={'temperature_2m_previous_day1': 492, 'temperature_2m_previous_day2': 516}
+forecast/fcst/KXHIGHNY.json	frozen	1475522	46104	2021-08-05T00:00	2026-11-07T23:00	-	hourly nulls={'temperature_2m_previous_day1': 492, 'temperature_2m_previous_day2': 516}
+forecast/fcst/KXHIGHTATL.json	frozen	637108	19896	2024-08-01T00:00	2026-11-07T23:00	-	hourly nulls={'temperature_2m_previous_day1': 0, 'temperature_2m_previous_day2': 0}
+forecast/fcst/KXHIGHTBOS.json	frozen	636831	19896	2024-08-01T00:00	2026-11-07T23:00	-	hourly nulls={'temperature_2m_previous_day1': 0, 'temperature_2m_previous_day2': 0}
+forecast/fcst/KXHIGHTDAL.json	frozen	638101	19896	2024-08-01T00:00	2026-11-07T23:00	-	hourly nulls={'temperature_2m_previous_day1': 0, 'temperature_2m_previous_day2': 0}
+forecast/cli/KATL_2021.json	frozen	457980	365	2021-01-01	2021-12-31	-	days_with_numeric_high=365
+forecast/cli/KATL_2022.json	frozen	458016	365	2022-01-01	2022-12-31	-	days_with_numeric_high=365
+forecast/cli/KATL_2023.json	frozen	457893	365	2023-01-01	2023-12-31	-	days_with_numeric_high=365
+forecast/cli/KATL_2024.json	frozen	459139	366	2024-01-01	2024-12-31	-	days_with_numeric_high=366
+forecast/cli/KATL_2025.json	frozen	454167	362	2025-01-01	2025-12-31	-	days_with_numeric_high=362
+forecast/cli/KATL_2026.json	frozen	390014	311	2026-01-01	2026-11-07	-	days_with_numeric_high=311
+forecast/cli/KAUS_2021.json	frozen	456405	365	2021-01-01	2021-12-31	-	days_with_numeric_high=365
+forecast/cli/KAUS_2022.json	frozen	456354	365	2022-01-01	2022-12-31	-	days_with_numeric_high=365
+forecast/cli/KAUS_2023.json	frozen	456330	365	2023-01-01	2023-12-31	-	days_with_numeric_high=365
+forecast/cli/KAUS_2024.json	frozen	457550	366	2024-01-01	2024-12-31	-	days_with_numeric_high=366
+forecast/cli/KAUS_2025.json	frozen	456246	365	2025-01-01	2025-12-31	-	days_with_numeric_high=365
+forecast/cli/KAUS_2026.json	frozen	388645	311	2026-01-01	2026-11-07	-	days_with_numeric_high=311
+forecast/cli/KBOS_2021.json	frozen	460833	365	2021-01-01	2021-12-31	-	days_with_numeric_high=365
+forecast/cli/KBOS_2022.json	frozen	460834	365	2022-01-01	2022-12-31	-	days_with_numeric_high=365
+forecast/cli/KBOS_2023.json	frozen	460967	365	2023-01-01	2023-12-31	-	days_with_numeric_high=365
+forecast/cli/KBOS_2024.json	frozen	462002	366	2024-01-01	2024-12-31	-	days_with_numeric_high=366
+forecast/cli/KBOS_2025.json	frozen	458526	363	2025-01-01	2025-12-31	-	days_with_numeric_high=363
+forecast/cli/KBOS_2026.json	frozen	392833	311	2026-01-01	2026-11-07	-	days_with_numeric_high=310
+forecast/cli/KDFW_2021.json	frozen	456796	365	2021-01-01	2021-12-31	-	days_with_numeric_high=365
+forecast/cli/KDFW_2022.json	frozen	456773	365	2022-01-01	2022-12-31	-	days_with_numeric_high=365
+forecast/cli/KDFW_2023.json	frozen	456697	365	2023-01-01	2023-12-31	-	days_with_numeric_high=365
+forecast/cli/KDFW_2024.json	frozen	457942	366	2024-01-01	2024-12-31	-	days_with_numeric_high=366
+forecast/cli/KDFW_2025.json	frozen	451685	361	2025-01-01	2025-12-31	-	days_with_numeric_high=361
+forecast/cli/KDFW_2026.json	frozen	388900	311	2026-01-01	2026-11-07	-	days_with_numeric_high=311
+forecast/cli/KLAX_2021.json	frozen	455684	365	2021-01-01	2021-12-31	-	days_with_numeric_high=365
+forecast/cli/KLAX_2022.json	frozen	455962	365	2022-01-01	2022-12-31	-	days_with_numeric_high=365
+forecast/cli/KLAX_2023.json	frozen	456661	365	2023-01-01	2023-12-31	-	days_with_numeric_high=365
+forecast/cli/KLAX_2024.json	frozen	457643	366	2024-01-01	2024-12-31	-	days_with_numeric_high=366
+forecast/cli/KLAX_2025.json	frozen	453525	363	2025-01-01	2025-12-31	-	days_with_numeric_high=363
+forecast/cli/KLAX_2026.json	frozen	388577	311	2026-01-01	2026-11-07	-	days_with_numeric_high=311
+forecast/cli/KMDW_2021.json	frozen	452995	365	2021-01-01	2021-12-31	-	days_with_numeric_high=364
+forecast/cli/KMDW_2022.json	frozen	453129	365	2022-01-01	2022-12-31	-	days_with_numeric_high=365
+forecast/cli/KMDW_2023.json	frozen	452999	365	2023-01-01	2023-12-31	-	days_with_numeric_high=365
+forecast/cli/KMDW_2024.json	frozen	454263	366	2024-01-01	2024-12-31	-	days_with_numeric_high=366
+forecast/cli/KMDW_2025.json	frozen	453019	365	2025-01-01	2025-12-31	-	days_with_numeric_high=365
+forecast/cli/KMDW_2026.json	frozen	386095	311	2026-01-01	2026-11-07	-	days_with_numeric_high=311
+forecast/cli/KMIA_2021.json	frozen	457677	365	2021-01-01	2021-12-31	-	days_with_numeric_high=365
+forecast/cli/KMIA_2022.json	frozen	457929	365	2022-01-01	2022-12-31	-	days_with_numeric_high=364
+forecast/cli/KMIA_2023.json	frozen	456210	364	2023-01-01	2023-12-31	-	days_with_numeric_high=363
+forecast/cli/KMIA_2024.json	frozen	458419	366	2024-01-01	2024-12-31	-	days_with_numeric_high=365
+forecast/cli/KMIA_2025.json	frozen	455032	363	2025-01-01	2025-12-31	-	days_with_numeric_high=360
+forecast/cli/KMIA_2026.json	frozen	389439	311	2026-01-01	2026-11-07	-	days_with_numeric_high=310
+forecast/cli/KNYC_2021.json	frozen	458452	365	2021-01-01	2021-12-31	-	days_with_numeric_high=365
+forecast/cli/KNYC_2022.json	frozen	458434	365	2022-01-01	2022-12-31	-	days_with_numeric_high=365
+forecast/cli/KNYC_2023.json	frozen	458209	365	2023-01-01	2023-12-31	-	days_with_numeric_high=365
+forecast/cli/KNYC_2024.json	frozen	459404	366	2024-01-01	2024-12-31	-	days_with_numeric_high=366
+forecast/cli/KNYC_2025.json	frozen	455847	363	2025-01-01	2025-12-31	-	days_with_numeric_high=363
+forecast/cli/KNYC_2026.json	frozen	390691	311	2026-01-01	2026-11-07	-	days_with_numeric_high=311

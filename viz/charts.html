@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confluence Scan Charts</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg:#f7f7f5; --surface:#fcfcfb; --line:#e3e2dc; --grid:#ecebe6; --axis:#b9b8b0;
+    --fg:#0b0b0b; --fg2:#52514e; --muted:#7a7972;
+    --warn-bg:#fff4d6; --warn-fg:#6b4e00;
+    --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --ci:#9c9b94; --hl:#0b0b0b;
+  }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --bg:#121211; --surface:#1a1a19; --line:#2e2e2b; --grid:#252523; --axis:#55544f;
+    --fg:#f0efec; --fg2:#c3c2b7; --muted:#8f8e86;
+    --warn-bg:#3a2f12; --warn-fg:#f3d58a;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --ci:#77766f; --hl:#f0efec; } }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg:#121211; --surface:#1a1a19; --line:#2e2e2b; --grid:#252523; --axis:#55544f;
+    --fg:#f0efec; --fg2:#c3c2b7; --muted:#8f8e86;
+    --warn-bg:#3a2f12; --warn-fg:#f3d58a;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --ci:#77766f; --hl:#f0efec; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.45 system-ui, sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .sub { color:var(--fg2); margin:0 0 12px; }
+  .sub a { color:var(--s1); }
+  .warn { background:var(--warn-bg); color:var(--warn-fg); padding:8px 12px; border-radius:6px; font-size:13px; margin-bottom:18px; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-bottom:22px; }
+  .tile { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .tile .k { font-size:12px; color:var(--fg2); }
+  .tile .v { font-size:26px; font-weight:600; font-variant-numeric:tabular-nums; margin:2px 0; }
+  .tile .d { font-size:12px; color:var(--muted); }
+  section { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:14px 16px 10px; margin-bottom:18px; }
+  section h2 { font-size:15px; margin:0 0 2px; }
+  section p.q { color:var(--fg2); margin:0 0 10px; font-size:13px; }
+  .row { display:flex; flex-wrap:wrap; gap:14px; align-items:center; font-size:12.5px; color:var(--fg2); margin-bottom:6px; }
+  .key { display:inline-flex; align-items:center; gap:6px; }
+  .sw { width:10px; height:10px; border-radius:50%; display:inline-block; }
+  .bar { width:16px; height:2px; background:var(--ci); display:inline-block; }
+  select { font:inherit; font-size:12.5px; background:var(--surface); color:var(--fg); border:1px solid var(--line); border-radius:5px; padding:3px 6px; }
+  svg { display:block; width:100%; overflow:visible; }
+  svg text { fill:var(--fg2); font-size:11px; font-variant-numeric:tabular-nums; }
+  svg .lab { fill:var(--fg); font-size:11.5px; }
+  svg .grp { fill:var(--fg); font-size:11.5px; font-weight:600; }
+  .grid { stroke:var(--grid); }
+  .axis { stroke:var(--axis); }
+  .zero { stroke:var(--axis); stroke-width:1.5; }
+  .diag { stroke:var(--muted); stroke-dasharray:4 4; }
+  #tip { position:fixed; pointer-events:none; background:var(--surface); color:var(--fg); border:1px solid var(--line);
+         border-radius:6px; padding:7px 9px; font-size:12px; box-shadow:0 4px 14px rgba(0,0,0,.18); display:none; max-width:320px; z-index:9; }
+  #tip b { font-weight:600; }
+  #tip .m { color:var(--fg2); font-variant-numeric:tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Confluence scan: what replicates?</h1>
+  <p class="sub">The data is data2 with PRE=1, scored as maker P&amp;L at 300s in ¢/contract, gross of fees; + means the maker wins. Each cell is split into a discovery half (DISC) and a holdout half (HOLD). <a href="index.html">Open the table explorer →</a></p>
+  <div class="warn">EXPLORATORY: the holdout is already spent, so nothing here counts as evidence. Cells overlap heavily (most cells are subsets of others), so the counts below are not independent tests.</div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section>
+    <h2>1 · Does a cell's DISC result predict its HOLD result?</h2>
+    <p class="q">Each dot is one cell, sized by trade count. If the edges were real, dots would follow the dashed y = x line. Pure noise gives a round cloud centred on 0.</p>
+    <div class="row">
+      <span class="key"><span class="sw" style="background:var(--s1)"></span>1 factor</span>
+      <span class="key"><span class="sw" style="background:var(--s2)"></span>2 factors</span>
+      <span class="key"><span class="sw" style="background:var(--s3)"></span>3 factors</span>
+      <label>Side <select id="sideSel"><option value="all">all cells</option><option value="no">contains side = no</option><option value="yes">contains side = yes</option><option value="any">no side split</option></select></label>
+      <span id="rOut"></span>
+    </div>
+    <div id="scatter"></div>
+  </section>
+
+  <section>
+    <h2>2 · Single factors: DISC vs HOLD</h2>
+    <p class="q">Each row shows one factor level. A short connector with both dots on the same side of 0 means the level replicates. The grey bar is the pooled 95% cluster CI.</p>
+    <div class="row">
+      <span class="key"><span class="sw" style="background:var(--s1)"></span>DISC</span>
+      <span class="key"><span class="sw" style="background:var(--s2)"></span>HOLD</span>
+      <span class="key"><span class="bar"></span>pooled 95% CI</span>
+    </div>
+    <div id="dumbbell"></div>
+  </section>
+
+  <section>
+    <h2>3 · Strongest repeating cells (forest plot)</h2>
+    <p class="q">These are the cells that pass the repeat rule (same sign in both halves, pooled CI excludes 0), ranked by how far the CI sits from 0. Check the events column: a cell resting on a handful of events is fragile.</p>
+    <div class="row">
+      <label>Show <select id="forestSel"><option value="+">maker-positive (+)</option><option value="-">maker-negative (−)</option></select></label>
+      <label>Min events <select id="evSel"><option>1</option><option selected>10</option><option>20</option><option>40</option></select></label>
+      <span class="key"><span class="sw" style="background:var(--s1)"></span>DISC</span>
+      <span class="key"><span class="sw" style="background:var(--s2)"></span>HOLD</span>
+      <span class="key"><span class="sw" style="background:var(--hl)"></span>pooled mean, 95% CI</span>
+    </div>
+    <div id="forest"></div>
+  </section>
+</main>
+<div id="tip"></div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+const tip = $("tip");
+const f2 = x => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(2);
+
+function parseCSV(text) {
+  const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i+1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cur); cur = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i+1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; }
+    else cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  const head = rows.shift();
+  return rows.filter(r => r.length === head.length).map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])));
+}
+
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.append(e);
+  return e;
+}
+function text(parent, x, y, s, attrs = {}) { const t = el("text", { x, y, ...attrs }, parent); t.textContent = s; return t; }
+const scale = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+function niceTicks(lo, hi, n = 6) {
+  const step0 = (hi - lo) / n, mag = 10 ** Math.floor(Math.log10(step0));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= step0);
+  const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(6));
+  return out;
+}
+function showTip(ev, html) {
+  tip.innerHTML = html; tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = ev.clientY - h - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => tip.style.display = "none";
+const cellTip = c => `<b>${c.factors}</b><br>${c.cell}<div class="m">n ${c.n.toLocaleString()} · ${c.events} events<br>DISC ${f2(c.disc)} · HOLD ${f2(c.hold)}<br>pooled ${f2(c.mean)} [${f2(c.lo)}, ${f2(c.hi)}]</div>`;
+function sideOf(c) {
+  const f = c.factors.split(" x "), i = f.indexOf("side");
+  return i < 0 ? "any" : c.cell.split(" | ")[i];
+}
+function pearson(xs, ys) {
+  const n = xs.length, mx = xs.reduce((a, b) => a + b) / n, my = ys.reduce((a, b) => a + b) / n;
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < n; i++) { const dx = xs[i] - mx, dy = ys[i] - my; sxy += dx * dy; sxx += dx * dx; syy += dy * dy; }
+  return sxy / Math.sqrt(sxx * syy);
+}
+
+let CELLS = [];
+
+function tiles() {
+  const rep = CELLS.filter(c => c.repeats), pos = rep.filter(c => c.repeats === "+").length;
+  const agree = CELLS.filter(c => c.factors !== "ALL" && (c.disc > 0) === (c.hold > 0)).length / (CELLS.length - 1);
+  const r = pearson(CELLS.map(c => c.disc), CELLS.map(c => c.hold));
+  const all = CELLS.find(c => c.factors === "ALL");
+  const T = [
+    ["Cells tested", CELLS.length.toLocaleString(), "single factors plus 2- and 3-way combos"],
+    ["Cells that repeat", `${rep.length}`, `${pos} maker+ · ${rep.length - pos} maker−. The cells overlap, so these are not independent hits`],
+    ["Same sign in both halves", `${Math.round(agree * 100)}%`, "would be about 50% under pure noise, but nested cells inflate it"],
+    ["DISC↔HOLD correlation", r.toFixed(2), "across all cells. 1 means perfect replication, 0 means none"],
+    ["Overall maker P&L", `${f2(all.mean)}¢`, `CI [${f2(all.lo)}, ${f2(all.hi)}] over ${all.events} events`],
+  ];
+  $("tiles").innerHTML = T.map(([k, v, d]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+}
+
+function scatter() {
+  const host = $("scatter"); host.innerHTML = "";
+  const side = $("sideSel").value;
+  const pts = CELLS.filter(c => c.n >= 300 && c.order >= 1 && (side === "all" || sideOf(c) === side));
+  const W = host.clientWidth, H = Math.min(520, Math.max(320, W * 0.6)), m = { l: 46, r: 14, t: 10, b: 36 };
+  const ext = Math.max(...pts.flatMap(c => [Math.abs(c.disc), Math.abs(c.hold)])) * 1.05 || 1;
+  const x = scale(-ext, ext, m.l, W - m.r), y = scale(-ext, ext, H - m.b, m.t);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Scatter of DISC versus HOLD per cell" }, host);
+  for (const t of niceTicks(-ext, ext)) {
+    el("line", { x1: x(t), x2: x(t), y1: m.t, y2: H - m.b, class: t === 0 ? "zero" : "grid" }, svg);
+    el("line", { y1: y(t), y2: y(t), x1: m.l, x2: W - m.r, class: t === 0 ? "zero" : "grid" }, svg);
+    text(svg, x(t), H - m.b + 15, t, { "text-anchor": "middle" });
+    text(svg, m.l - 6, y(t) + 4, t, { "text-anchor": "end" });
+  }
+  el("line", { x1: x(-ext), y1: y(-ext), x2: x(ext), y2: y(ext), class: "diag" }, svg);
+  text(svg, (m.l + W - m.r) / 2, H - 4, "DISC mean (¢/contract)", { "text-anchor": "middle" });
+  text(svg, 12, (m.t + H - m.b) / 2, "HOLD mean (¢/contract)", { "text-anchor": "middle", transform: `rotate(-90 12 ${(m.t + H - m.b) / 2})` });
+  text(svg, x(ext) - 4, y(ext) + 14, "replicates (maker+)", { "text-anchor": "end", class: "lab" });
+  text(svg, x(-ext) + 4, y(-ext) - 6, "replicates (maker−)", { class: "lab" });
+  const col = ["", "var(--s1)", "var(--s2)", "var(--s3)"];
+  for (const o of [3, 2, 1]) for (const c of pts.filter(p => p.order === o)) {
+    const r = Math.max(3, Math.min(9, Math.sqrt(c.n) / 12));
+    const dot = el("circle", { cx: x(c.disc), cy: y(c.hold), r, fill: col[o], "fill-opacity": .7, stroke: "var(--surface)", "stroke-width": 1 }, svg);
+    dot.addEventListener("mousemove", e => { dot.setAttribute("stroke", "var(--hl)"); showTip(e, cellTip(c)); });
+    dot.addEventListener("mouseleave", () => { dot.setAttribute("stroke", "var(--surface)"); hideTip(); });
+  }
+  const r = pts.length > 2 ? pearson(pts.map(c => c.disc), pts.map(c => c.hold)) : NaN;
+  $("rOut").textContent = `${pts.length} cells · correlation r = ${r.toFixed(2)}`;
+}
+
+function dumbbell() {
+  const host = $("dumbbell"); host.innerHTML = "";
+  const rows = CELLS.filter(c => c.order === 1);
+  const groups = [...new Set(rows.map(c => c.factors))];
+  const W = host.clientWidth, rowH = 20, gapH = 22, m = { l: 130, r: 70, t: 8, b: 30 };
+  const H = m.t + m.b + rows.length * rowH + groups.length * gapH;
+  const lo = Math.min(...rows.flatMap(c => [c.lo, c.disc, c.hold])), hi = Math.max(...rows.flatMap(c => [c.hi, c.disc, c.hold]));
+  const pad = (hi - lo) * .04, x = scale(lo - pad, hi + pad, m.l, W - m.r);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "DISC versus HOLD for each single factor level" }, host);
+  for (const t of niceTicks(lo - pad, hi + pad, 8)) {
+    el("line", { x1: x(t), x2: x(t), y1: m.t, y2: H - m.b, class: t === 0 ? "zero" : "grid" }, svg);
+    text(svg, x(t), H - m.b + 15, t, { "text-anchor": "middle" });
+  }
+  text(svg, (m.l + W - m.r) / 2, H - 2, "maker P&L (¢/contract); maker wins to the right of 0", { "text-anchor": "middle" });
+  let yy = m.t;
+  for (const g of groups) {
+    yy += gapH; text(svg, 4, yy - 6, g === "ALL" ? "all trades" : g, { class: "grp" });
+    for (const c of rows.filter(r => r.factors === g)) {
+      const cy = yy + rowH / 2;
+      const hit = el("rect", { x: 0, y: yy, width: W, height: rowH, fill: "transparent" }, svg);
+      text(svg, 16, cy + 4, c.cell, { class: "lab" });
+      el("line", { x1: x(c.lo), x2: x(c.hi), y1: cy, y2: cy, stroke: "var(--ci)", "stroke-width": 2, "stroke-linecap": "round" }, svg);
+      el("line", { x1: x(c.disc), x2: x(c.hold), y1: cy, y2: cy, stroke: "var(--fg2)", "stroke-width": 1, "stroke-opacity": .5 }, svg);
+      el("circle", { cx: x(c.disc), cy, r: 5, fill: "var(--s1)", stroke: "var(--surface)", "stroke-width": 2 }, svg);
+      el("circle", { cx: x(c.hold), cy, r: 5, fill: "var(--s2)", stroke: "var(--surface)", "stroke-width": 2 }, svg);
+      if (c.repeats) text(svg, W - m.r + 8, cy + 4, c.repeats === "+" ? "repeats +" : "repeats −", { class: "lab" });
+      hit.addEventListener("mousemove", e => { hit.setAttribute("fill", "var(--grid)"); showTip(e, cellTip(c)); });
+      hit.addEventListener("mouseleave", () => { hit.setAttribute("fill", "transparent"); hideTip(); });
+      svg.insertBefore(hit, svg.firstChild);
+      yy += rowH;
+    }
+  }
+}
+
+function forest() {
+  const host = $("forest"); host.innerHTML = "";
+  const sign = $("forestSel").value, minEv = +$("evSel").value;
+  let rows = CELLS.filter(c => c.repeats === sign && c.events >= minEv);
+  rows.sort((a, b) => sign === "+" ? b.lo - a.lo : a.hi - b.hi);
+  const total = rows.length; rows = rows.slice(0, 30);
+  if (!rows.length) { host.innerHTML = `<p class="q">No cells match.</p>`; return; }
+  const W = host.clientWidth, narrow = W < 640, rowH = 22;
+  const m = { l: narrow ? 8 : 300, r: 64, t: 8, b: 30 };
+  const lineH = narrow ? rowH * 2 : rowH, H = m.t + m.b + rows.length * lineH;
+  const lo = Math.min(0, ...rows.flatMap(c => [c.lo, c.disc, c.hold])), hi = Math.max(0, ...rows.flatMap(c => [c.hi, c.disc, c.hold]));
+  const pad = (hi - lo) * .04, x = scale(lo - pad, hi + pad, m.l, W - m.r);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Forest plot of the strongest repeating cells" }, host);
+  for (const t of niceTicks(lo - pad, hi + pad, 8)) {
+    el("line", { x1: x(t), x2: x(t), y1: m.t, y2: H - m.b, class: t === 0 ? "zero" : "grid" }, svg);
+    text(svg, x(t), H - m.b + 15, t, { "text-anchor": "middle" });
+  }
+  text(svg, (m.l + W - m.r) / 2, H - 2, `maker P&L (¢/contract): top ${rows.length} of ${total} matching cells`, { "text-anchor": "middle" });
+  text(svg, W - 4, m.t - 0, "events", { "text-anchor": "end" });
+  rows.forEach((c, i) => {
+    const y0 = m.t + i * lineH, cy = y0 + lineH - rowH / 2;
+    const hit = el("rect", { x: 0, y: y0, width: W, height: lineH, fill: "transparent" }, svg);
+    const label = `${c.factors}: ${c.cell}`;
+    if (narrow) text(svg, 8, y0 + 13, label, { class: "lab" });
+    else text(svg, m.l - 10, cy + 4, label.length > 48 ? label.slice(0, 47) + "…" : label, { class: "lab", "text-anchor": "end" });
+    el("line", { x1: x(c.lo), x2: x(c.hi), y1: cy, y2: cy, stroke: "var(--hl)", "stroke-width": 2, "stroke-linecap": "round" }, svg);
+    el("circle", { cx: x(c.disc), cy, r: 4, fill: "var(--s1)", stroke: "var(--surface)", "stroke-width": 1.5 }, svg);
+    el("circle", { cx: x(c.hold), cy, r: 4, fill: "var(--s2)", stroke: "var(--surface)", "stroke-width": 1.5 }, svg);
+    el("rect", { x: x(c.mean) - 4, y: cy - 4, width: 8, height: 8, fill: "var(--hl)", stroke: "var(--surface)", "stroke-width": 1.5 }, svg);
+    text(svg, W - 4, cy + 4, c.events, { "text-anchor": "end", class: c.events < 10 ? "grp" : "" });
+    hit.addEventListener("mousemove", e => { hit.setAttribute("fill", "var(--grid)"); showTip(e, cellTip(c)); });
+    hit.addEventListener("mouseleave", () => { hit.setAttribute("fill", "transparent"); hideTip(); });
+    svg.insertBefore(hit, svg.firstChild);
+  });
+}
+
+const renderAll = () => { scatter(); dumbbell(); forest(); };
+fetch("data/cells.csv").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); }).then(t => {
+  CELLS = parseCSV(t).map(c => ({ ...c, n: +c.n, events: +c.events, disc: +c.disc, hold: +c.hold, mean: +c.mean, lo: +c.lo, hi: +c.hi, order: +c.order }));
+  tiles(); renderAll();
+  $("sideSel").onchange = scatter; $("forestSel").onchange = forest; $("evSel").onchange = forest;
+  let to; addEventListener("resize", () => { clearTimeout(to); to = setTimeout(renderAll, 150); });
+}).catch(e => { $("tiles").innerHTML = `<div class="warn">Could not load data/cells.csv (${e.message}).</div>`; });
+</script>
+</body>
+</html>

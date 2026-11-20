@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confluence Scan Explorer</title>
+<link rel="stylesheet" href="vendor/perspective-viewer/dist/css/themes.css">
+<style>
+  :root { --bg:#f7f7f5; --fg:#1c1c1a; --muted:#6b6b66; --warn-bg:#fff4d6; --warn-fg:#6b4e00; --line:#dcdcd6; --btn:#ffffff; --btn-on:#1c1c1a; --btn-on-fg:#ffffff; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#16171a; --fg:#e8e8e3; --muted:#9a9a93; --warn-bg:#3a2f12; --warn-fg:#f3d58a; --line:#2c2e33; --btn:#22242a; --btn-on:#e8e8e3; --btn-on-fg:#16171a; } }
+  :root[data-theme="dark"] { --bg:#16171a; --fg:#e8e8e3; --muted:#9a9a93; --warn-bg:#3a2f12; --warn-fg:#f3d58a; --line:#2c2e33; --btn:#22242a; --btn-on:#e8e8e3; --btn-on-fg:#16171a; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:14px/1.4 system-ui, sans-serif; }
+  body { display:flex; flex-direction:column; }
+  header { padding:12px 16px 8px; }
+  h1 { font-size:17px; margin:0 0 6px; }
+  .warn { background:var(--warn-bg); color:var(--warn-fg); padding:6px 10px; border-radius:6px; font-size:12.5px; }
+  nav { display:flex; flex-wrap:wrap; gap:6px; padding:8px 16px; border-bottom:1px solid var(--line); }
+  nav button { background:var(--btn); color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:5px 10px; cursor:pointer; font:inherit; font-size:13px; }
+  nav button[aria-pressed="true"] { background:var(--btn-on); color:var(--btn-on-fg); border-color:var(--btn-on); }
+  #note { padding:6px 16px; color:var(--muted); font-size:12.5px; min-height:1.4em; }
+  perspective-viewer { flex:1; min-height:420px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Confluence scan explorer: data2, PRE=1 <a href="charts.html" style="font-size:13px;font-weight:400;margin-left:10px;color:inherit">Charts view →</a></h1>
+  <div class="warn">EXPLORATORY: the holdout is already spent, so nothing here counts as evidence. The metric is maker P&amp;L at 300s in cents per contract, gross of fees, and + means the maker wins. Any cell that looks good needs a new prereg and fresh capture.</div>
+</header>
+<nav id="nav"></nav>
+<div id="note">Loading…</div>
+<perspective-viewer id="v"></perspective-viewer>
+
+<script>
+  addEventListener("error", e => { document.getElementById("note").textContent = "Error: " + (e.message || ("could not load " + (e.target?.src || e.target?.href || e.target?.tagName))); }, true);
+  addEventListener("unhandledrejection", e => { document.getElementById("note").textContent = "Error: " + (e.reason?.message || e.reason); });
+</script>
+<script type="module">
+import perspective from "./vendor/perspective/dist/cdn/perspective.js";
+import "./vendor/perspective-viewer/dist/cdn/perspective-viewer.js";
+import "./vendor/perspective-viewer-datagrid/dist/cdn/perspective-viewer-datagrid.js";
+import "./vendor/perspective-viewer-d3fc/dist/cdn/perspective-viewer-d3fc.js";
+
+const VIEWS = [
+  { key:"repeat", label:"Repeating cells", table:"cells",
+    note:"Cells where DISC and HOLD agree in sign and the pooled cluster CI excludes 0, sorted by lower bound. At 5% about 1 in 20 cells will pass by chance.",
+    cfg:{ plugin:"Datagrid", columns:["factors","cell","n","events","disc","hold","mean","lo","hi","repeats"],
+          filter:[["repeats","in",["+","-"]]], sort:[["lo","desc"]] } },
+  { key:"replicate", label:"DISC vs HOLD", table:"cells",
+    note:"Each dot is one cell. Points in the top-right and bottom-left quadrants replicate in sign. A real edge would sit away from the origin, and noise forms a cloud around it.",
+    cfg:{ plugin:"X/Y Scatter", columns:["disc","hold","repeats","n","cell"], filter:[["n",">=",500]] } },
+  { key:"factors", label:"Single factors", table:"cells",
+    note:"Pooled mean per single-factor cell. Use the hi and lo columns to judge the CI width.",
+    cfg:{ plugin:"Y Bar", group_by:["factors","cell"], columns:["disc","hold"], filter:[["order","==",1]], aggregates:{disc:"avg",hold:"avg"} } },
+  { key:"hour", label:"Hour × side heatmap", table:"trades",
+    note:"Mean maker P&L (¢/contract) by hour band and side, across all trades.",
+    cfg:{ plugin:"Heatmap", group_by:["hband"], split_by:["side"], columns:["pnl"], aggregates:{pnl:"avg"} } },
+  { key:"city", label:"City, DISC vs HOLD", table:"trades",
+    note:"Mean maker P&L by city, split by discovery and holdout half. If the bars flip between halves, the pattern does not replicate.",
+    cfg:{ plugin:"Y Bar", group_by:["city"], split_by:["half"], columns:["pnl"], aggregates:{pnl:"avg"} } },
+  { key:"pivot", label:"Trade pivot", table:"trades",
+    note:"A free pivot over 88k trades. Open the settings panel to drag factors into Group By and Split By.",
+    cfg:{ plugin:"Datagrid", group_by:["side","mid"], columns:["pnl","c"], aggregates:{pnl:"avg",c:"sum"}, settings:true } },
+];
+
+const viewer = document.getElementById("v");
+const note = document.getElementById("note");
+const nav = document.getElementById("nav");
+const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+
+note.textContent = "Starting Perspective…";
+const worker = await perspective.worker();
+note.textContent = "Loading data…";
+const load = async (name) => {
+  const r = await fetch(`data/${name}.csv`);
+  if (!r.ok) throw new Error(`data/${name}.csv: HTTP ${r.status}`);
+  return worker.table(await r.text());
+};
+let tables;
+try {
+  tables = { cells: await load("cells"), trades: await load("trades") };
+} catch (e) {
+  note.textContent = `Could not load the data (${e.message}). Serve this folder over HTTP, for example: cd viz && python3 -m http.server`;
+  throw e;
+}
+let current = null;
+
+async function show(v) {
+  for (const b of nav.children) b.setAttribute("aria-pressed", b.dataset.key === v.key);
+  note.textContent = v.note;
+  if (current !== v.table) { await viewer.load(tables[v.table]); current = v.table; }
+  await viewer.restore({ group_by:[], split_by:[], filter:[], sort:[], aggregates:{}, settings:false,
+                         theme: dark ? "Pro Dark" : "Pro Light", ...v.cfg });
+  try { localStorage.setItem("viz-view", v.key); } catch {}
+}
+for (const v of VIEWS) {
+  const b = document.createElement("button");
+  b.textContent = v.label; b.dataset.key = v.key; b.onclick = () => show(v);
+  nav.append(b);
+}
+let start = VIEWS[0];
+try { start = VIEWS.find(v => v.key === localStorage.getItem("viz-view")) || start; } catch {}
+show(start);
+</script>
+</body>
+</html>

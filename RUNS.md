@@ -47,3 +47,25 @@ Status legend: **done**, **running**, **sealed** (frozen, not scored yet), **los
 |---|---|---|
 | 2026-11-08 19:38 | `tools/validate_data.py` (first version), every dataset plus hash checks | console; findings in `DATA_VALIDATION.md` |
 | each re-run | same, regenerates the manifest | `DATA_MANIFEST.tsv` |
+
+## Exploratory and Study 4 setup (Nov 2026)
+
+| # | When (UTC) | What | Code | Data | Output | Status / verdict |
+|---|---|---|---|---|---|---|
+| 17 | 2026-11-18 19:40–19:41 | **Exploratory** confluence scan of 1,382 factor cells, with and without `PRE=1` (holdout already spent by run 16) | `02-analysis/confluence_explore.py` | data2, all 7 days | `04-raw-outputs/confluence_explore{,_pre}_20261118.txt`; `viz/` (charts, explorer, screenshots) | not evidence. Source of the Study 4 maker-switch hypothesis |
+| 18 | 2026-11-20 12:23 → 12-11 12:23 | Settlement-station observation recorder (METAR 60s, NWS 300s, 8 stations) | `01-recorders/obs.py`, `deploy/kalshi3-obs.service` | `data3/obs_*.jsonl` | `data3/obs.log` | **running** |
+| 19 | 2026-11-20 12:24 | Study 4 scoring script, mechanics self-test on seen data2 | `07-prereg/prereg_eval_s4.py --selftest` | data2 | console (numbers in `07-prereg/PREREGISTERED_maker_switch.md`) | done, no verdict (seen data) |
+| 20 | 2026-11-20 12:26 | Study 4 pre-registration **frozen** (hashes in `07-prereg/prereg.sha256`, files read-only) before any data3 book rows | `07-prereg/PREREGISTERED_maker_switch.md`, `prereg_eval_s4.py`, `CAPTURE_DATA3.md` | none | `07-prereg/prereg.sha256` | frozen |
+| 21 | 2026-11-20 12:26 → 11-27 12:26 | data3 7-day market capture (`kalshi3-rec3`, `kalshi3-xsec`), recorder hashes OK | `01-recorders/rec3.py`, `xsec.py` | `data3/` | `data3/{rec3,xsec}.log`; health: `deploy/status3.sh` (counts only) | **running**. All data3 trades are SEALED test data for Study 4; score once after 11-27 12:26 |
+
+## Legitimacy & economics audit (2026-11-20, exploratory)
+
+Answers "is what we're trying to find legitimate / grey / black" against primary documentation. No
+data3 trade outcomes touched (Study 4 freeze respected); no new claims made on spent data2 beyond
+clearly-labeled post-hoc replay. Full write-up: `03-findings/07-legitimacy-and-feasibility-study.md`.
+
+| # | When (UTC) | What | Code | Data | Output | Status / verdict |
+|---|---|---|---|---|---|---|
+| 22 | 2026-11-20 ~12:00–13:00 | Compliance/regulatory evidence collection: Kalshi Rulebook v1.32, Developer Agreement v1.1, Member Agreement v1.6, Data Terms of Use, docs/help articles + CFTC releases + press, ALL verbatim with URLs (two parallel research passes) | webfetch/websearch passes + live curl of public API objects (`GET /v2/markets/KXHIGHNY...`, `/v2/series/KXHIGHNY`) and regulator-filed PDFs (Event Contracts Taker Rebate Program Oct 14 2026; GLOBALTEMPERATURE certification) | none (public docs only) | `05-reference/legal_raw_rules.md` (+ cached full texts `05-reference/raw/`), `legal_raw_regulatory.md`, `legal_raw_live_api_20261120.md` (+ cached `event_contracts_taker_rebate_program_20261014.txt`, `GLOBALTEMPERATURE_certification_20260902.txt`) | done. Everything you do as-implemented classifies LEGITIMATE with HIGH-confidence citations; grey items enumerated w/ hygiene steps; black items documented w/ enforcement precedents |
+| 23 | 2026-11-20 12:27–12:28 | Post-hoc inventory-capped, fee-sandwiched maker-economics replay of 4 rule families x 3 fill-shares x 2 caps over real data2 trades/books (PRE-trade book gating, 300s mark-to-mid exits, block trades excluded); plus Bonferroni reality check on run-17 cells | `02-analysis/exp_economics_20261120.py` (seed 20261120) | data2 only (spent; holdout already scored by run 16) | `04-raw-outputs/exp_economics_20261120.txt` | done, **NOT EVIDENCE** (post-hoc on spent data). Key results: contract-weighting flips run-17's top NO-wing cells negative (`NO_gt90` −2.66c/ct [−4.44,−1.14]) while `YES_only` holds (+2.24c/ct [+1.08,+3.54]); fee-regime sandwich leaves best post-hoc config at roughly +$70..+$255/day gross-to-net_lo at cap1000/share10%, NEGATIVE at cap200; 193/1382 run-17 cells survive Bonferroni z≥4.13 (nested cells caveat) |
+| 24 | 2026-11-20 ~13:30 | Audit synthesis: classification matrix (legit/grey/black per component incl. every strategy idea in repo history), fee-reality verification vs cost-structure premise, weather-settlement landscape (NWS→TWC switch Aug 14 2026), forward recommendations | `03-findings/07-legitimacy-and-feasibility-study.md` (this synthesis) | runs 15–17 + 22–23 outputs | as cited therein | done. Verdict: program's goal/methods legitimate ✅HIGH; grey items hygiene-listed; black areas named by rule text + enforcement precedents (Santos/Perez/CFTC PRs; Rule 5.17, 5.19(f)) — avoid-by-design confirmed unnecessary at our scales (~25x position headroom) |

@@ -71,6 +71,14 @@ for t in trades:
         c=t["c"]))
 print(f"=== EXPLORATORY confluence scan PRE={PRE} | {dt.datetime.now(dt.timezone.utc):%Y-%m-%d %H:%M UTC} | NOT EVIDENCE (holdout spent)")
 print(f"trades scored={len(recs):,} events={len({r['ev'] for r in recs})}  metric=maker P&L 300s, cents/contract, gross of fees; + = maker wins\n")
+EXPORT=os.environ.get("EXPORT")   # EXPORT=<dir>: also write trades.csv (one row per trade) and cells.csv (every reported cell + cluster CI)
+CELLS=[]
+if EXPORT:
+    import csv; os.makedirs(EXPORT,exist_ok=True)
+    cols=["half","ev","side","mid","spread","hband","hour","city","lead","size","imb","mom","burst","c","pnl"]
+    with open(f"{EXPORT}/trades.csv","w",newline="") as fh:
+        w=csv.writer(fh); w.writerow(cols)
+        for r in recs: w.writerow([round(r[k],3) if k in ("pnl","c") else r[k] for k in cols])
 def cell(rs):
     g=collections.defaultdict(lambda:[0.,0]);
     for r in rs: g[r["ev"]][0]+=r["pnl"]; g[r["ev"]][1]+=1
@@ -95,6 +103,8 @@ def report(title,keyf,rows=recs,minn=200):
         rep=(md>0)==(mh>0) and (lo>0 or hi<0)
         flag=("REPEATS +" if md>0 else "REPEATS -") if rep else ""
         if rep: hits.append((title,k,len(rs),ne,md,mh,m,lo,hi))
+        CELLS.append(dict(factors=title,cell=str(k),n=len(rs),events=ne,disc=round(md,3),hold=round(mh,3),mean=round(m,3),lo=round(lo,3),hi=round(hi,3),
+                          repeats="+" if rep and md>0 else "-" if rep else "",order=len(title.split(" x "))))
         out.append(f"  {str(k):42} n={len(rs):6d} ev={ne:3d}  DISC {md:7.2f}  HOLD {mh:7.2f}  all {m:6.2f} [{lo:6.2f},{hi:6.2f}] {flag}")
     if out: print(f"-- {title}"); print("\n".join(out)); print()
 print("######## single factors")
@@ -109,3 +119,7 @@ print(f"\n######## SUMMARY: {tested} cells tested; at 5% about {tested*0.05:.0f}
 print("Cells that REPEAT in both halves, ranked by pooled lower bound (maker-positive first):")
 for t,k,n,ne,md,mh,m,lo,hi in sorted(hits,key=lambda x:-x[7]):
     print(f"  {m:6.2f} [{lo:6.2f},{hi:6.2f}] DISC {md:6.2f} HOLD {mh:6.2f} n={n:6d} ev={ne:3d}  {t}: {k}")
+if EXPORT:
+    with open(f"{EXPORT}/cells.csv","w",newline="") as fh:
+        w=csv.DictWriter(fh,fieldnames=list(CELLS[0])); w.writeheader(); w.writerows(CELLS)
+    print(f"exported {len(recs)} trades, {len(CELLS)} cells -> {EXPORT}")

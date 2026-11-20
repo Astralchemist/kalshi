@@ -6,10 +6,13 @@
 !/data/rec3.log
 !/data/xsec.log
 /data2/
+/data3/
 /forecast/candles/
 /forecast/fcst/
 /forecast/cli/
 /forecast/events.jsonl
+# regenerable from run 17: EXPORT=viz/data PRE=1 python3 02-analysis/confluence_explore.py
+/viz/data/trades.csv
 *.log
 __pycache__/
 *.pyc
