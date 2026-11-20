@@ -113,6 +113,14 @@ access. The screenshots in `viz/screenshots/` were taken from these pages in hea
 > none engaged. Economics replay (`exp_economics_20261120.py`) found contract-weighting flips
 > run-17's top NO-wing cells negative while YES-side holds positive post-hoc — the strongest new
 > design lesson for whatever Study 5 pre-registers next.
+>
+> **Run #25 (Study 5 discovery lane, same day):** comparing public METAR observations with settled
+> values only (no prices/trades touched — legal pre-scoring per `CAPTURE_DATA3.md`) found that
+> the preliminary-vs-final gap **condenses into a stable {+0,+1,+2} lottery after ~3pm local**,
+> that settled = observed-day-max **+1°F is the single most common outcome (52.5% of 2,648
+> city-days; E==obs-max only 36.9%)**, and settlements below some public reading are nearly
+> nonexistent (0.16%). Details: `03-findings/08-gapstudy-discovery.md`, raw tables in
+> `04-raw-outputs/gapstudy_20261120.txt`.
 
 ---
 

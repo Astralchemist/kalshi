@@ -13,6 +13,8 @@
 /forecast/events.jsonl
 # regenerable from run 17: EXPORT=viz/data PRE=1 python3 02-analysis/confluence_explore.py
 /viz/data/trades.csv
+# regenerable from run 25: python3 -I 02-analysis/gapstudy_discovery.py
+/forecast/gapstudy/
 *.log
 __pycache__/
 *.pyc
