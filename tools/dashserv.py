@@ -73,6 +73,7 @@ FILLS_TOT=collections.Counter(); MISSES=collections.Counter()
 # linearly by deposit: tier_ladder = dep/1000 x {-150/day, -400/week, -600/month}.
 LADDER={"day":-150.0,"week":-400.0,"month":-600.0}
 TRIPS=collections.Counter(); LASTTRIP={}
+PREV_EVQ=[None]        # [len(EVQ) of previous tick] -> detects nightly EVF arrivals
 
 load_evs()
 log(f"boot: evALL={len(EVQ):,} resolved markets")
@@ -143,6 +144,10 @@ ACT=collections.deque(maxlen=24)
 
 while True:
     T0=time.time(); load_evs()
+    if PREV_EVQ[0] is not None and len(EVQ)>PREV_EVQ[0]:
+        ACT.append(dict(t=T0,kind="EVF",
+                        msg=f"+{len(EVQ)-PREV_EVQ[0]} settled markets fetched → realizing lots into P&L books"))
+    PREV_EVQ[0]=len(EVQ)
 
     nb=0
     for b in books.read_new():
