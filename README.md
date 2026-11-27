@@ -139,6 +139,18 @@ access. The screenshots in `viz/screenshots/` were taken from these pages in hea
 > design — Christmas week observed raw, halt ladder runs as virtual telemetry. Bonus tape to
 > Jan 4 regardless of verdict date). Monitoring: `systemctl --user status kalshiP-paper` ·
 > `tail -f datap/paper.log` · RUNS #32–33.
+>
+> **LP1 Dashboard (run 34, same day):** live trading-desk UI at `http://127.0.0.1:8788`
+> (from your machine: `ssh -L 8788:127.0.0.1:8788 <user>@server`). Vite+React+TS under
+> `dashboard/` with shadcn-primitive components (cva + Radix), KokonutUI motion pieces and
+> ReUI four-band dashboard patterns on an OpenSea-style neutral dark token ramp; snapshot
+> generator daemon `tools/dashserv.py` tails the engine tapes every 5s into an atomic
+> `snapshot.json`. Units: `kalshiP-dash` (generator) · `kalshiP-dashsrv` (web). Shows capital
+> base per tier (lock $ vs notional deposits, worst-case posting, capacity meters),
+> contracts accumulated, realized-settle P&L (accrues after each morning's EV fetch) plus
+> MID-now telemetry, gate health, event exposure & market mids tables, engine pulse rings,
+> regime chip, verdict countdown. Realized numbers remain frozen-criteria territory
+> (`08-prereg/prereg_eval_lp.py`, Dec 27 ≥14:00 UTC) — the desk is telemetry, never evidence.
 
 ---
 

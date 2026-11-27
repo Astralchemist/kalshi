@@ -21,3 +21,5 @@ __pycache__/
 
 # live-paper engine artifacts (run 32-33+); regenerable via raw tapes + frozen code replay
 /datap/
+/dashboard/node_modules/
+/dashboard/public/snapshot.json

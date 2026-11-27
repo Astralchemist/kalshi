@@ -1,0 +1,12 @@
+[Unit]
+Description=Kalshi LP1 dashboard web server (vite preview of dist/)
+After=network.target
+[Service]
+WorkingDirectory=%h/kalshi/dashboard
+ExecStart=/home/bob/.npm-global/bin/npx vite preview --host 127.0.0.1 --port 8788 --strictPort
+StandardOutput=append:%h/kalshi/datap/dashsrv.log
+StandardError=append:%h/kalshi/datap/dashsrv.log
+Restart=always
+RestartSec=10
+[Install]
+WantedBy=default.target
