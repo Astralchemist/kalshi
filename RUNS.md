@@ -47,6 +47,7 @@ Status legend: **done**, **running**, **sealed** (frozen, not scored yet), **los
 |---|---|---|
 | 2026-11-08 19:38 | `tools/validate_data.py` (first version), every dataset plus hash checks | console; findings in `DATA_VALIDATION.md` |
 | each re-run | same, regenerates the manifest | `DATA_MANIFEST.tsv` |
+| 2026-11-27 ~13:35 | data3 post-scoring structural forensics (books-stall census via consecutive-row deltas; trades-inside-stall counts; restart-window boundaries), after run 27 had scored once | findings V12 in `DATA_VALIDATION.md`; no prices/markouts recomputed beyond run 27 |
 
 ## Exploratory and Study 4 setup (Nov 2026)
 
