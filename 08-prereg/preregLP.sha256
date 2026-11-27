@@ -5,4 +5,5 @@
 5ea4d124f13ce4cc9880ad7ae7403c50c4a07853cd6a1784f6f4cec320b8e1cc  tools/fetch_ev_daily.sh
 e541ff88350237403365de5268175e9d520718e0435b9e481b66ed649b68b922  tools/fetch_ev3.py
 f020a3ac757027a06e850eca043c930cb6203c07b601b737e6b63f578d5af95e  deploy/kalshiP-ev.service
-d81d766ba8cd90f2753977ae05068e5f7b5991343d59c3d8bb4208b863f5327e  08-prereg/PREREGISTERED_live_paper.md   # re-pinned after amendment A1 (2026-11-27): telemetry-only, engine/eval numerics unchanged
+d81d766ba8cd90f2753977ae05068e5f7b5991343d59c3d8bb4208b863f5327e  08-prereg/PREREGISTERED_live_paper.md
+# re-pinned after amendment A1 (2026-11-27): telemetry-only, engine/eval numerics unchanged
