@@ -1,4 +1,3 @@
-23fb454941d7e4f8cbdf3735052a74af758f5a61dc91d94b97152e4e63b6fff6  08-prereg/PREREGISTERED_live_paper.md
 4aafb5523bac218e92078e53f929cc3ece35da234e003b1406daf8bb7d7fd14b  02-analysis/papermaker.py
 9df093f19b956069e554ef219f2e47c0740838e0172e17f324b3f3d5459695a1  08-prereg/prereg_eval_lp.py
 864b4d4603108a978b6c500cea3e79fde4110e410908a082a877fcdb5f175928  deploy/kalshiP-paper.service
@@ -6,3 +5,4 @@
 5ea4d124f13ce4cc9880ad7ae7403c50c4a07853cd6a1784f6f4cec320b8e1cc  tools/fetch_ev_daily.sh
 e541ff88350237403365de5268175e9d520718e0435b9e481b66ed649b68b922  tools/fetch_ev3.py
 f020a3ac757027a06e850eca043c930cb6203c07b601b737e6b63f578d5af95e  deploy/kalshiP-ev.service
+d81d766ba8cd90f2753977ae05068e5f7b5991343d59c3d8bb4208b863f5327e  08-prereg/PREREGISTERED_live_paper.md   # re-pinned after amendment A1 (2026-11-27): telemetry-only, engine/eval numerics unchanged
