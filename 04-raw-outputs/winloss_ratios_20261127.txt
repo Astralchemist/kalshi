@@ -1,0 +1,25 @@
+=== WIN/LOSS RATIO STUDY | 2026-11-27 13:44 UTC ===
+EXACT frozen-gate replay (strictly-before feature books, +/-30s tolerances). DISCOVERY ONLY.
+
+ON-trade records: 29,054 (frozen scoring scored prints; small def-vs-prereg diffs from dedup/backfill edges)
+
+TRADE-LEVEL: n=29,054
+  wins 20,271 (69.8%) | losses 8,013 (27.6%) | scratch 770 (2.7%)
+  count W:L = 2.53:1 | payoff ratio avgW/avgL = 0.89:1
+  expectancy +1.283c/trade
+  ct-weighted: W:L=2.73:1 | expectancy +4.160c/ct
+
+DAY-LEVEL trade-sums:
+  Fri20: +3,984c ($+39.84) WIN
+  Sat21: +4,955c ($+49.55) WIN
+  Sun22: +3,769c ($+37.69) WIN
+  Mon23: +7,370c ($+73.69) WIN
+  Tue24: +4,880c ($+48.80) WIN
+  Wed25: +3,608c ($+36.09) WIN
+  Thu26: +8,599c ($+85.99) WIN
+  Fri27: +101c ($+1.01) WIN
+  days W:L = 8:0
+HOUR-LEVEL: winning hours 22 vs losing hours 2 (of 24 active)
+  worst hour 00:00 (-523c @ hour 6)
+EVENT(city-date)-LEVEL: W:L = 46:11 of 57 events (avg 510 trades/event)
+exit=0
