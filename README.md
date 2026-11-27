@@ -121,6 +121,17 @@ access. The screenshots in `viz/screenshots/` were taken from these pages in hea
 > city-days; E==obs-max only 36.9%)**, and settlements below some public reading are nearly
 > nonexistent (0.16%). Details: `03-findings/08-gapstudy-discovery.md`, raw tables in
 > `04-raw-outputs/gapstudy_20261120.txt`.
+>
+> **Study 4 SCORED 2026-11-27 (run 27): CONFIRMED, P1–P4 all PASS.** The maker quoting switch
+> ("off when the taker chases or hits the thin side") earned **+0.995¢/contract** on ON-trades
+> (cluster95 [+0.788,+1.181], n=28,336, 57 events) vs +0.379¢ OFF — the switch itself adds
+> **+0.616¢ [+0.122,+1.134]** — with 7/7 daily blocks positive, 1c-spread subset +0.604¢
+> (n=12,576), and contract-weighted mean **+1.111¢** (no small-trade inversion). Per the frozen
+> prereg this justifies a **small live test / paper-quote simulation, not capital**; latency of the
+> quote-pull remains unmeasured. Verbatim output:
+> `04-raw-outputs/maker_switch_scored_20261127.txt`. With Study 4 scored, data3 joins open for
+> Study-5 discovery work (obs ↔ trades/prices), which needs its own pre-registration before any
+> further claim.
 
 ---
 
