@@ -7,8 +7,9 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Badge, StateDot } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Table, THead, Th, Tr, TBody, Td } from "@/components/ui/table";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { MiniArea } from "@/components/charts/mini-area";
-import type { Snapshot, TierId, EventRow, MarketRow } from "@/lib/types";
+import type { Snapshot, TierId, EventRow, MarketRow, LotRow, LadderRung } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import {
   Activity,
@@ -190,6 +191,67 @@ function KpiBand({ snap, basis }: { snap: Snapshot | null; basis: "SETTLE" | "MI
 
 /* ---------- Band 2 · Narrative + charts ---------- */
 
+/* Band-row inside a tier's anatomy: one bound-book (SWEEP | PROPT) */
+function BandRow({ name, led, cap }: { name: "SWEEP" | "PROPT"; led: { q_open: number; lock: number; long_q?: number; short_q?: number; n_ev: number; fills: number }; cap: number }) {
+  const Lq = led.long_q ?? 0, Sq = led.short_q ?? 0, q = led.q_open;
+  return (
+    <div className="flex items-center gap-2 text-[10px]">
+      <span className={cn("w-11 shrink-0 font-semibold", name === "SWEEP" ? "text-accent" : "text-info")}>
+        {name}
+      </span>
+      <div className="flex min-w-0 flex-1 items-center gap-1.5">
+        <div title={`LONG ${Lq.toFixed(1)}ct · cash paid`}>
+          <Progress value={q ? (Lq / Math.max(q, .01)) * 100 : 0} tone="default" instant className="h-[4px] w-full min-w-9" />
+          <span className="num block pt-0.5 leading-none text-fg-dim">L {Lq.toFixed(1)}</span>
+        </div>
+        <div title={`SHORT ${Sq.toFixed(1)}ct · margin posted`} className="w-full">
+          <Progress value={q ? (Sq / Math.max(q, .01)) * 100 : 0} tone="warn" instant className="h-[4px] w-full" />
+          <span className="num block pt-0.5 leading-none text-fg-dim">S {Sq.toFixed(1)}</span>
+        </div>
+        <span className="num ml-auto shrink-0 text-right font-semibold">
+          ${led.lock.toFixed(2)}
+          <span className="block font-normal text-fg-dim">{q.toFixed(0)}/{cap}ct</span>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function LadderChips({ rungs }: { rungs?: Record<"day" | "week" | "month", LadderRung> }) {
+  if (!rungs) return null;
+  const label = { day: "D", week: "W", month: "M" } as const;
+  return (
+    <div className="flex flex-wrap gap-1">
+      {(["day", "week", "month"] as const).map((k) => {
+        const r = rungs[k];
+        const trip = r.tripped;
+        return (
+          <Tooltip key={k}>
+            <TooltipTrigger asChild>
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[9.5px] num ring-1",
+                  trip ? "bg-danger-dim text-danger ring-danger/30"
+                    : r.used > 0.6 ? "bg-warning-dim text-warning ring-warning/25"
+                    : "bg-raised text-fg-dim ring-line",
+                )}
+              >
+                {label[k]}<span className="font-semibold">${Math.abs(r.thr).toFixed(0)}</span>
+                <span className={r.val < 0 ? "text-danger" : "text-fg-muted"}>{r.val >= 0 ? "+" : ""}{r.val.toFixed(1)}</span>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              virtual-ladder {k}: settle-basis ${r.val.toFixed(2)} vs threshold ${r.thr.toFixed(2)}
+              ({Math.round(r.used * 100)}% of rung consumed{trip ? ` · TRIPPED ×${r.trips}` : ""}). Paper mode
+              never halts — trips are telemetry for sizing real halt rules.
+            </TooltipContent>
+          </Tooltip>
+        );
+      })}
+    </div>
+  );
+}
+
 function CapitalBaseCard({ snap }: { snap: Snapshot | null }) {
   if (!snap) return <div className="min-h-[320px] rounded-[var(--radius)] ring-1 ring-line skel" />;
   const k = snap.kpi;
@@ -197,57 +259,86 @@ function CapitalBaseCard({ snap }: { snap: Snapshot | null }) {
     <Card className="flex flex-col dotgrid">
       <CardHeader className="flex-row items-center justify-between space-y-0">
         <div>
-          <CardTitle>Capital base</CardTitle>
-          <CardDescription>per-tier lock vs notional deposit · true lock = max(p, 1−p) × ct</CardDescription>
+          <CardTitle>Notional deposits — full grain</CardTitle>
+          <CardDescription>
+            exact venue economics: LONGS pay p·ct cash upfront; SHORTS post (1−p)·ct margin · one deposit backs both bound-books
+          </CardDescription>
         </div>
-        <Badge variant="accent">
-          <Wallet className="size-3" /> ${k.deposits_tot.toLocaleString()}
-        </Badge>
+        <Badge variant="accent"><Wallet className="size-3" /> ${k.deposits_tot.toLocaleString()}</Badge>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col gap-3 pt-1">
+      <CardContent className="flex flex-1 flex-col gap-3.5 pt-1">
         {TIERS.map((t) => {
           const tr = snap.tiers[t];
+          const an = tr.anatomy;
           const util = CAPS[t] > 0 ? (tr.open / CAPS[t]) * 100 : 0;
-          const lockPct = (tr.lock / DEP[t]) * 100;
+          const freePct = 100 * an.free / tr.deposit;
+          const lonPct = 100 * an.long_cash / tr.deposit;
+          const shorPct = 100 * an.short_margin / tr.deposit;
           return (
-            <div key={t} className="flex flex-col gap-1.5">
-              <div className="flex items-baseline justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-2">
+            <div key={t} className="flex flex-col gap-1.5 border-b border-line pb-3 last:border-0 last:pb-0">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
                   <span className="text-[12px] font-semibold heading">{t}</span>
-                  <Badge variant="outline" className="px-1.5 py-0 text-[9.5px]">
-                    SWEEP <span className="num">{tr.ledgers.SWEEP.q_open.toFixed(0)}</span>·PROPT{" "}
-                    <span className="num">{tr.ledgers.PROPT.q_open.toFixed(0)}</span>
-                  </Badge>
+                  <Badge variant="outline" className="px-1.5 py-0 text-[9.5px] num">${tr.deposit}</Badge>
                   {util >= 99 && <Badge variant="warning" className="px-1.5 py-0 text-[9.5px]">CAP-PINNED</Badge>}
+                  <span className="hidden xl:inline-flex"><LadderChips rungs={snap.ladder?.[t]} /></span>
                 </div>
                 <div className="flex shrink-0 items-baseline gap-2">
-                  <span className={cn("num text-sm font-semibold", lockPct > 60 ? "text-warning" : "")}>
-                    ${tr.lock.toFixed(2)}
-                  </span>
+                  <span className="num text-sm font-semibold">${an.committed.toFixed(2)}</span>
                   <span className="num text-[10px] text-fg-dim">
-                    /${DEP[t]} · {lockPct.toFixed(0)}%
+                    committed · {100 - freePct > 0 ? (100 * an.committed / tr.deposit).toFixed(1) : "0"}% of dep
+                  </span>
+                  <Tooltip>
+                    <TooltipTrigger asChild><InfoHint /></TooltipTrigger>
+                    <TooltipContent>{an.working}</TooltipContent>
+                  </Tooltip>
+                </div>
+              </div>
+
+              {/* deposit split bar */}
+              <div className="relative h-4 w-full overflow-hidden rounded-md bg-raised ring-1 ring-inset ring-line">
+                <div className="absolute inset-y-0 left-0 flex">
+                  <div style={{ width: `${lonPct}%` }} className="h-full bg-accent transition-all duration-700" />
+                  <div style={{ width: `${shorPct}%` }} className="h-full bg-warning/70 transition-all duration-700" />
+                </div>
+                <div className="absolute inset-0 grid grid-cols-[auto_1fr_auto] items-center px-1.5 text-[9px] num">
+                  <span className="text-background/90 font-medium">
+                    L${an.long_cash.toFixed(2)}·{an.long_q.toFixed(1)}ct
+                  </span>
+                  <span className="truncate text-center text-fg-dim">
+                    FREE ${an.free.toFixed(2)} ({freePct.toFixed(1)}%)
+                  </span>
+                  <span className="text-warning font-medium">
+                    S${an.short_margin.toFixed(2)}·{an.short_q.toFixed(1)}ct
                   </span>
                 </div>
               </div>
-              <Progress value={util} tone={util >= 99 ? "warn" : util >= 50 ? "neutral" : "default"} />
-              <div className="flex justify-between text-[10px] num text-fg-dim">
+
+              {/* bound-book rows */}
+              <div className="grid gap-1 pl-0">
+                {(["SWEEP", "PROPT"] as const).map((m) => (
+                  <BandRow key={m} name={m} led={tr.ledgers[m]} cap={CAPS[t]} />
+                ))}
+              </div>
+
+              <div className="flex flex-wrap justify-between gap-x-3 text-[9.5px] num text-fg-dim">
+                <span>fills {tr.fills_tot.toLocaleString()} · miss {tr.misses.toLocaleString()} · W/L {tr.wl[0]}/{tr.wl[1]}</span>
                 <span>
-                  {tr.fills_tot.toLocaleString()} fills · miss {tr.misses.toLocaleString()}
+                  WC-theo ${an.wc_theoretical} · @mix-max ${an.realistic_max_lock} ·{" "}
+                  safety ×{an.safety_multiple != null ? an.safety_multiple.toFixed(2) : "—"}
                 </span>
-                <span>
-                  open {tr.open.toFixed(0)}/{CAPS[t]}ct · WC ${tr.worst_case.toFixed(0)} · real{" "}
-                  <span className={tr.realized_settle >= 0 ? "text-success" : "text-danger"}>
-                    ${tr.realized_settle.toFixed(2)}
-                  </span>
+                <span className="max-w-full truncate">
+                  real <span className={(tr.realized_settle >= 0 ? "text-success" : "text-danger")}>${tr.realized_settle.toFixed(2)}</span>
                 </span>
               </div>
+              <div className="xl:hidden"><LadderChips rungs={snap.ladder?.[t]} /></div>
             </div>
           );
         })}
         <div className="mt-1 grid grid-cols-3 gap-2 border-t border-line pt-2.5">
           {[
             ["deposits", `$${k.deposits_tot}`],
-            ["locked", `$${k.lock_tot.toFixed(0)}`],
+            ["committed", `$${k.lock_tot.toFixed(0)}`],
             ["free", `$${(k.deposits_tot - k.lock_tot).toFixed(0)}`],
           ].map(([l, v]) => (
             <div key={l}>
@@ -261,11 +352,9 @@ function CapitalBaseCard({ snap }: { snap: Snapshot | null }) {
             <Radio className="size-3" /> activity
           </div>
           {[...(snap.activity.slice(-4))].reverse().map((a, i) => (
-            <div key={i} className="flex items-center justify-between gap-2 text-[10.5px] text-fg-muted">
-              <span className="cell">
-                <span className="num text-fg-dim">{new Date(a.t * 1000).toISOString().slice(11, 19)}</span>{" "}
-                <b className="font-medium">{a.kind}</b> · {a.msg}
-              </span>
+            <div key={i} className="cell text-[10.5px] text-fg-muted">
+              <span className="num text-fg-dim">{new Date(a.t * 1000).toISOString().slice(11, 19)}</span>{" "}
+              <b className="font-medium">{a.kind}</b> · {a.msg}
             </div>
           ))}
         </div>
@@ -279,6 +368,8 @@ function CapitalBaseCard({ snap }: { snap: Snapshot | null }) {
     </Card>
   );
 }
+
+const InfoHint = () => (<span className="grid size-3.5 place-items-center rounded-full bg-raised ring-1 ring-line text-[8px] font-semibold text-fg-dim">i</span>);
 
 function EquityCard({ snap, win }: { snap: Snapshot | null; win: "1H" | "6H" | "ALL" }) {
   const pts = sliceRing(snap?.rings.equity ?? [], win);
@@ -342,18 +433,23 @@ function EquityCard({ snap, win }: { snap: Snapshot | null; win: "1H" | "6H" | "
 /* ---------- Band 3 · Work queue ---------- */
 
 function WorkQueue({ snap }: { snap: Snapshot | null }) {
-  const [tab, setTab] = React.useState<"POS" | "MARKETS">("POS");
+  const [tab, setTab] = React.useState<"POS" | "MARKETS" | "LOTS">("POS");
   const rows = snap?.positions ?? [];
   const mkts = snap?.markets ?? [];
+  const lots = (snap?.lots ?? []) as LotRow[];
   return (
     <Card>
       <CardHeader className="flex-row items-center justify-between space-y-0 gap-3">
         <div>
-          <CardTitle>{tab === "POS" ? "Event exposure" : "Market mids"}</CardTitle>
+          <CardTitle>
+            {tab === "POS" ? "Event exposure" : tab === "MARKETS" ? "Market mids" : "Open lots — strike grain"}
+          </CardTitle>
           <CardDescription>
             {tab === "POS"
               ? `${rows.length} city-date events live · sorted by lock$ · PIN = a tier sits at its event ceiling`
-              : `${mkts.length} by print activity · Δmid vs ~5m ago`}
+              : tab === "MARKETS"
+                ? `${mkts.length} by print activity · Δmid vs ~5m ago`
+                : `${lots.length} strike markets holding open lots · L=cash-long S=short-margined · avg entry 0..1 · per band SWEEP|PROPT`}
           </CardDescription>
         </div>
         <AnimatedSegmented
@@ -363,6 +459,7 @@ function WorkQueue({ snap }: { snap: Snapshot | null }) {
           options={[
             { value: "POS", label: <Layers className="size-3" /> },
             { value: "MARKETS", label: <Database className="size-3" /> },
+            { value: "LOTS", label: <Layers3 className="size-3" /> },
           ]}
         />
       </CardHeader>
@@ -416,6 +513,40 @@ function WorkQueue({ snap }: { snap: Snapshot | null }) {
                       {r.pinned ? "PIN" : "RUNNING"}
                     </Badge>
                   </Td>
+                </Tr>
+              ))}
+            </TBody>
+          </Table>
+        ) : tab === "LOTS" ? (
+          <Table>
+            <THead>
+              <Tr>
+                <Th>Strike market · Event</Th>
+                <Th>SWEEP&nbsp;L (avg)</Th>
+                <Th>SWEEP&nbsp;S (avg)</Th>
+                <Th>PROPT&nbsp;L (avg)</Th>
+                <Th>PROPT&nbsp;S (avg)</Th>
+                <Th className="text-right">Committed $</Th>
+                <Th className="text-right">Lots</Th>
+              </Tr>
+            </THead>
+            <TBody>
+              {lots.map((l) => (
+                <Tr key={l.tk}>
+                  <Td className="max-w-[220px]">
+                    <div className="num text-[11px]">{l.tk}</div>
+                    <div className="text-[9px] uppercase tracking-wide text-fg-dim">{l.ev}</div>
+                  </Td>
+                  {([["sqLq", "avgLq"], ["sqSq", "avgSq"], ["ptLq", "avgLq"], ["ptSq", "avgSq"]] as const).map(
+                    ([qk, ak], i) => (
+                      <Td key={qk} className={cn("num", i % 2 === 0 ? "" : "")}>
+                        <span className="font-semibold">{(l[qk] as number).toFixed(1)}</span>{" "}
+                        <span className="text-[9.5px] text-fg-dim">@{(100 * (l[ak] as number)).toFixed(1)}¢</span>
+                      </Td>
+                    ),
+                  )}
+                  <Td className="text-right num font-semibold">${l.lock.toFixed(2)}</Td>
+                  <Td className="text-right num text-fg-muted">{l.n}</Td>
                 </Tr>
               ))}
             </TBody>

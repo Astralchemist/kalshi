@@ -116,5 +116,16 @@ LIP ends Jan 1; treat as potential upside excluded from every number above).
 ## Hashes & amendments
 Frozen-at-launch file hashes: `08-prereg/preregLP.sha256`. Amendment log (dated, additive only):
 
-* (none yet)
+* **A1 (2026-11-27 ~14:40 UTC) — dashboard telemetry semantics only.** Neither hash-frozen numeric
+  artifact changed (`papermaker.py`, `prereg_eval_lp.py`, units untouched; their sha256s still hold).
+  Two clarifications adopted by the DASHBOARD layer (`tools/dashserv.py`) after first-live-hour review:
+  (a1a) Virtual-halt ladder thresholds are prorated linearly by tier deposit —
+  `tier_rung = dep/1000 × {−$150 day, −$400 week, −$600 month}` — so T600 runs 90/240/360,
+  T1000 runs 150/400/600, T2500 runs 375/1000/1500. Telemetry only; paper mode never halts.
+  (a1b) "Committed capital" displayed for open lots uses EXACT venue economics by KNOWN
+  fill orientation — LONGS (taker bought NO) commit `p·ct` cash upfront; SHORTS (taker bought YES)
+  post `(1−p)·ct` venue margin — replacing the earlier orientation-blind
+  `max(p,1−p)·ct` approximation used in runs #23/#30 capacity work. Per-lot maximum loss
+  equals its commitment either way, so P4/worst-case logic in the frozen eval script is
+  unchanged (its formulas already use these exact orientation terms).
 # AMENDMENT 2026-11-27 (pre-data, ~22min post-launch): added kalshiP-ev.service (timer's missing oneshot unit); no numeric changes

@@ -4,24 +4,50 @@ export type TierId = "T600" | "T1000" | "T2500";
 export const TIERS: TierId[] = ["T600", "T1000", "T2500"];
 
 export interface ModelLedger {
-  fills: number;        // lifetime fill events
-  q_open: number;      // open contracts
-  n_ev: number;        // distinct events with exposure
-  lock: number;         // $ locked (open lots, max(p,1-p)*q)
+  fills: number;
+  q_open: number;
+  n_ev: number;
+  lock: number;
+  long_q?: number;   // maker BOUGHT YES (taker bought NO) — cash paid
+  short_q?: number;  // maker SOLD YES — venue margin posted
+  long_lock?: number;   // Σ ep·q
+  short_lock?: number;  // Σ (1−ep)·q
+}
+
+export interface Anatomy {
+  free: number;
+  committed: number;
+  long_cash: number;
+  short_margin: number;
+  long_q: number;
+  short_q: number;
+  wc_theoretical: number;      // CAP_TOT × 2 bands (absolute ceiling)
+  realistic_max_lock: number;  // observed committed-$/ct × WC
+  safety_multiple: number | null;
+  working: string;
+}
+
+export interface LadderRung {
+  val: number;      // settle-basis bucket value
+  thr: number;      // prorated threshold (negative)
+  used: number;     // 0..1 fraction of threshold consumed by loss
+  trips: number;
+  tripped: boolean;
 }
 
 export interface TierState {
   deposit: number;
   cap_tot: number;
   conc_ev: number;
-  open: number;                    // total open ct across models (SWEEP view)
-  lock: number;                    // $ locked
-  worst_case: number;              // max-loss if every open lot pays $0/loses fully
+  open: number;
+  lock: number;                    // exact committed $ = long cash + short margin (both bands)
+  worst_case: number;
   fills_tot: number;
   misses: number;
-  wl: [number, number];            // [wins, losses] released lots w/ book ref
-  realized_settle: number;         // $ resolved via settled EVs (next-morning lag)
+  wl: [number, number];
+  realized_settle: number;
   ledgers: Record<"SWEEP" | "PROPT", ModelLedger>;
+  anatomy: Anatomy;
 }
 
 export interface EventRow {
@@ -39,6 +65,14 @@ export interface MarketRow {
 }
 
 export interface Point { t: number; v: number }
+
+export interface LotRow {
+  tk: string; ev: string; lock: number;
+  sqLq: number; sqSq: number;   // SWEEP band long/short qty
+  ptLq: number; ptSq: number;   // PROPT band long/short qty
+  avgLq: number; avgSq: number; // ct-weighted avg entry prices (0..1)
+  n: number;
+}
 
 export interface Snapshot {
   v: 1;
@@ -63,6 +97,9 @@ export interface Snapshot {
 
   positions: EventRow[];
   markets: MarketRow[];
+  lots?: LotRow[];
+  ladder?: Record<TierId, Record<"day" | "week" | "month", LadderRung>>;
+  day_realized?: Record<TierId, Record<string, number>>;
 
   rings: {
     equity: Point[];               // settle-cum daily steps + intra tick merge
