@@ -132,6 +132,13 @@ access. The screenshots in `viz/screenshots/` were taken from these pages in hea
 > `04-raw-outputs/maker_switch_scored_20261127.txt`. With Study 4 scored, data3 joins open for
 > Study-5 discovery work (obs ↔ trades/prices), which needs its own pre-registration before any
 > further claim.
+>
+> **Currently running: LP1 live-paper three-tier study** (`08-prereg/`, launched 2026-11-27
+> 13:51 UTC, zero money, **Dec 27 verdict** per frozen P1–P6 criteria; three notional accounts
+> T600/T1000/T2500 = 80/400/1000ct caps, dual SWEEP/PROPT independent fill bands, NO HALTS by
+> design — Christmas week observed raw, halt ladder runs as virtual telemetry. Bonus tape to
+> Jan 4 regardless of verdict date). Monitoring: `systemctl --user status kalshiP-paper` ·
+> `tail -f datap/paper.log` · RUNS #32–33.
 
 ---
 

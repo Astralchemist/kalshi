@@ -18,3 +18,6 @@
 *.log
 __pycache__/
 *.pyc
+
+# live-paper engine artifacts (run 32-33+); regenerable via raw tapes + frozen code replay
+/datap/

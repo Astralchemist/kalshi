@@ -1,0 +1,120 @@
+# PRE-REGISTERED: Live-Paper Three-Tier Capital Study (zero money), Dec 27 2026 verdict
+# STUDY ID: LP1 (LivePaper-1) | FROZEN: 2026-11-27, before launch of `kalshiP-paper`
+
+**This file, `papermaker.py`, and the deploy units are hash-frozen in `08-prereg/preregLP.sha256`
+BEFORE the service starts. If any criterion fails on Dec 27, the default answer is NO REAL CAPITAL.
+If all pass, real capital is committed per the pre-stated mapping. No mid-study edits. Any bugfix
+that changes numerics requires a dated addendum below; cosmetic/ops fixes must be logged too.**
+
+## Purpose & user's standing order (verbatim intent, frozen)
+> "lets paper trade with all three accounts the 600, 1k and 2.5k one without any money. if by 27th dec i will have definite irrefutable proof i will put up money to run it" — and —
+> "i also want to see how it behaves in volatile seasons like christmas"
+
+Therefore this study must produce, by **2026-12-27**, per-tier evidence strong enough to justify
+or refuse committing real capital at each tier's deposit size — with special attention to regime
+behavior through Christmas week.
+
+## Non-negotiable honesty clause (what "irrefutable" CAN mean in paper mode)
+Paper trading cannot observe (a) our true queue position vs incumbent MMs, nor (b) our true live
+OFF-switch latency beyond our own poll cadence (~1s-class; both facts documented in runs #22–30).
+The frozen criteria therefore bind on the **CONSERVATIVE PROPT band wherever a fill-model gap
+exists**, so that passing Dec 27 means: *the conclusion survives even if queue reality is as bad
+as the pessimistic model*. Anything faster/kinder than that only improves truth beyond proof bars.
+
+## The three accounts (fixed structure; ONLY caps differ → isolates pure capital effect)
+
+| Account | Deposit-$(notional) | CAP_TOT contracts | CONC_EV (per city-date event) | Safety mult. @~0.85$/ct lock |
+|---|---|---|---|---|
+| T600  | $600  | 80   | 10 | ~8.8× |
+| T1000 | $1000 | 400  | 40 | ~2.9× |
+| T2500 | $2500 | 1000 | 80 | ~2.9× |
+
+Global strategy parameters shared by ALL tiers and BOTH fill models (isolates capital effect):
+share s=0.10; horizon H=300s release-based accounting; gate = frozen Study-4 rule unchanged:
+**quoting ON unless (chase: pre-book mid move > +0.5¢ over prior 60s signed toward taker) OR
+(thin: depth share on taker-hit side < 0.3)**, book snapshots aged >30s are unusable,
+two-sided books only (0<bb<ba<1). Trades counted once (dedup by trade id); block prints excluded.
+
+## Fill models (dual-ledger recorded per fill-event; both always computed)
+
+- **SWEEP** (upper bound): q = min(c_print × s, capRoomTot, roomEv)
+- **PROPT** (lower/conservative bound): q = min(depth_at_best × s, c_print) then capped by rooms
+  — where depth_at_best is the visible resting size on the side the print hit.
+
+Both models consume the same gate-decision stream and maintain independent open-position ledgers.
+
+## P&L accounting (all from raw tapes; every number recomputable offline post-hoc)
+
+1. **MID300 basis** (comparability anchor w/ Study 4): entry yp vs mid(t+300±30s) — as before.
+2. **SETTLE basis** (realized-feel for daily binaries): position payoff by next-morning settled
+   `expiration_value` / market result fetched daily after settlement into datap/evALL.jsonl;
+   maker entries pay zero fees (audit runs #22–26 verified KXHIGH quadratic multiplier=1,
+   maker default 0). No exit transaction costs exist when holding to settle.
+Fee policy while paper mode: none charged anywhere (maker-free entry + settle-exit); any future
+cross-to-flatten behavior would add taker fees not modeled here — noted as residual optimism ≤
+run-30's measured CROSS300 fee load ($186/wk@400ct-tier scale).
+
+## NO HALTS in paper mode — instead VIRTUAL halt-rule telemetry (per tier, both bands):
+Daily/-150$, Weekly/-400$, Monthly-cum/-600$ trip markers logged during nightly rollups, never
+stopping quoting/capture. Rationale (frozen reasoning): Christmas-week adverse days are exactly
+the most informative observations; halting would censor them. Virtual markers let us measure how
+often each halt ladder WOULD have fired under each band — direct evidence whether the proposed
+live-test capital-protection rules are calibrated right or over-frequently-tripping.
+
+## Regime windows (pre-declared; rollups segment everything by these tags)
+- `PREXMAS`: Nov 28 – Dec 18 | `XMASWK`: Dec 19 – Dec 26 | `POSTDEC27`: Dec 27 – Jan 4 bonus tape
+- Holiday microtags: Dec 24/25/26 tagged individually; every UTC day auto-tagged with observed
+  condition metrics (prints/day, ON-ratio, mean spread, realized |ΔT| vs prior day via obs data
+  when available) so volatility clustering can be sliced post-hoc WITHOUT new hypothesis mining.
+
+## Operations & integrity
+- Runner: `02-analysis/papermaker.py` runs as systemd user unit `deploy/kalshiP-paper.service`,
+  WorkingDirectory `%h/kalshi/datap`, append-only jsonl tapes: books.jsonl (1s poll, rec3-pick
+  logic EXACTLY — top volume_24h_fp>0 plus center picks, n=10, refresh 1800s), trades.jsonl
+  (poll every 8th cycle, dedup), decisions.jsonl (one row per NEW print: recv_ts_utc_ns local,
+  full pre-trade book fields + mom60 + imb_t + ON flag — stamped BEFORE any fill ledger math),
+  fills.jsonl (per tier × model quantities actually admitted against caps), position-state
+  snapshot every cycle to state.jsonl (recovery: on restart replay fills tail ≥36h to rebuild).
+  Politeness: UA-tagged, unauthenticated public REST v2 endpoints only, linear-backoff on 429s.
+- End time: run continues to 2027-01-04 12:23 UTC regardless of verdict date (bonus NY-week tape);
+  decision fixed at Dec 27 regardless.
+- Nightly EV fetch timer `deploy/kalshiP-ev.timer` → tools/fetch_ev_daily.sh appends settled
+  results to datap/evALL.jsonl; SETTLE-basis accounting resolves next morning, never intra-day.
+
+## THE FROZEN DEC-27 VERDICT (evaluation script: `08-prereg/prereg_eval_lp.py`, to be committed
+and sha-frozen together with everything else BEFORE first fills accrue; single scoring execution
+on **2026-12-27 after the morning evALL fetch completes (>14:00 UTC)**; output archived verbatim)
+
+For EACH account tier independently ("definite irrefutable proof" operationalized):
+
+- **P1 Edge survives contact with PROPT reality:** SETTLE-basis net ¢/contract across ALL PROPT-
+  model fills pooled from Dec 01 00:00 UTC through Dec 26 23:59 UTC, with day-cluster bootstrap
+  95% CI lower bound **> +0.35¢** AND total filled contracts ≥ 8,000 AND ≥ 20 distinct events.
+- **P2 Band agreement contains truth:** SWEEP−PROPT spread reported; VERDICT rests on PROPT side.
+- **P3 Day-level robustness incl. Christmas:** ≥ 80% of all UTC days (with any qualifying flow)
+  show positive day-sum SETTLE-basis on PROPT fills; the worst single XMASWK day loss is
+  recorded & reported but does NOT fail the study alone (evidence, not veto).
+- **P4 Drawdown sanity for capital commitment:** max cumulative peak-to-trough drawdown of the
+  running SETTLE-basis equity curve (PROPT) ≤ the account deposit (no tier may ever have shown
+  a paper drawdown exceeding its notionally-committed capital).
+- **P5 Operations integrity:** ≥ 97% of cycles healthy across PREXMAS+XMASWK; no unreconstructed
+  gaps >120s in books coverage longer than 5 minutes total per week combined; errors.log clean
+  of silent-data-loss classes; restart-resume events ≤ 6 with each fully recovered in ≤10 min.
+- **P6 Gate-mechanics liveness:** OFF-rate within [25%, 75%] overall (rule neither dead nor
+  absent); median decision→decision reaction spacing ≤1.5s (confirms ~1s poll discipline held).
+
+**VERDICT RULE:** For each tier: P1∧P4∧P5 (+P6 globally) ⇒ tier is CAPITAL-COMMIT-GRADE at its
+deposit size (PROPT-band implied real-world expectation quoted alongside). Else that tier is
+NOT proven at its size — smaller tier recommended instead. P2/P3 informative context. This
+mapping is the entire decision; no overrides, however tempting.
+
+## What CANNOT be irrefutable even if all pass (recorded now, unchanged later)
+Real-order queue priority effects; sub-second OFF-switch latency performance; LIP revenue
+(not enrolled — needs authenticated eligibility check we deliberately did NOT block launch on;
+LIP ends Jan 1; treat as potential upside excluded from every number above).
+
+## Hashes & amendments
+Frozen-at-launch file hashes: `08-prereg/preregLP.sha256`. Amendment log (dated, additive only):
+
+* (none yet)
+# AMENDMENT 2026-11-27 (pre-data, ~22min post-launch): added kalshiP-ev.service (timer's missing oneshot unit); no numeric changes

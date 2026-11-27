@@ -14,9 +14,12 @@ os.makedirs(os.path.dirname(OUT),exist_ok=True)
 have=set()
 if os.path.exists(OUT):
     for l in open(OUT):
-        try: have.add(json.loads(l)["event"])
+        try:
+            d=json.loads(l)
+            if str(d.get("result","")) not in ("", "None"):   # only count resolved as done
+                have.add(d["event"])
         except Exception: pass
-print(f"=== fetch_ev3 | {dt.datetime.now(dt.timezone.utc):%Y-%m-%d %H:%M UTC} | days={DAYS} | already-have {len(have)} events ===",flush=True)
+print(f"=== fetch_ev3 | {dt.datetime.now(dt.timezone.utc):%Y-%m-%d %H:%M UTC} | days={DAYS} | already-have {len(have)} RESOLVED events ===",flush=True)
 todo=[f"{s}-{d}" for d in DAYS for s in SERIES if f"{s}-{d}" not in have]
 print(f"to fetch: {len(todo)} events",flush=True)
 out=open(OUT,"a"); nmk=0; fail=0
