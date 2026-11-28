@@ -1,0 +1,73 @@
+=== HOLD0 ANOMALY VALIDATION | 2026-11-28 18:08 UTC ===
+data=/home/bob/kalshi/data/s4-maker-switch share=0.1 cap=400 conc_ev=40 seed=20261127
+DISCOVERY ONLY. Read-only; live LP1 engine untouched.
+
+books loaded: 5,477,159 rows (27s)
+trades usable: 63,382
+settled per-market results loaded: 384
+
+==== T1: TIME HOLDOUT — MID300 vs HOLD0, first-half vs second-half (SWEEP) ====
+  FULL    : MID300=$+4.21(n=403,unres=0)  HOLD0=$+194.56(n=17299,unres=0)
+  1stHalf : MID300=$+4.21(n=403,unres=0)  HOLD0=$-89.36(n=9404,unres=0)
+  2ndHalf : MID300=$+4.40(n=448,unres=0)  HOLD0=$+283.92(n=7895,unres=0)
+  per-day HOLD0 (SWEEP, full window):
+    2026-11-20  $  -43.85
+    2026-11-21  $  -20.98
+    2026-11-22  $ -115.00
+    2026-11-23  $  +92.16
+    2026-11-24  $ +120.08
+    2026-11-25  $ +126.70
+    2026-11-26  $  -43.39
+    2026-11-27  $  +78.84
+
+==== T2: ORIENTATION SPOT-CHECK — worst & best HOLD0 lots (SWEEP, full window) ====
+  WORST 5 HOLD0 lots (entry ts / price / side / settled EV / PnL):
+    11-22 21:26 6NOV22-T61 ep=0.97 LONG-YES EV=61.0 win=False pnl=$-36.77 q=37.9
+    11-22 19:40 OV22-B61.5 ep=0.18 SOLD-YES EV=61.0 win=True pnl=$-15.24 q=18.6
+    11-23 00:06 6NOV22-T61 ep=0.63 LONG-YES EV=61.0 win=False pnl=$-14.15 q=22.5
+    11-23 18:59 OV23-B68.5 ep=0.28 SOLD-YES EV=68.0 win=True pnl=$-13.09 q=18.2
+    11-22 21:16 6NOV22-T61 ep=0.96 LONG-YES EV=61.0 win=False pnl=$-12.00 q=12.5
+  BEST 5 HOLD0 lots:
+    11-22 20:16 OV22-B61.5 ep=0.05 LONG-YES EV=61.0 win=True pnl=$+18.62 q=19.6
+    11-22 22:53 6NOV22-T61 ep=0.98 SOLD-YES EV=61.0 win=False pnl=$+16.66 q=17.0
+    11-22 20:16 OV22-B61.5 ep=0.05 LONG-YES EV=61.0 win=True pnl=$+12.26 q=12.9
+    11-27 07:33 OV27-B57.5 ep=0.70 LONG-YES EV=57.0 win=True pnl=$+11.97 q=39.9
+    11-20 18:48 OV20-B80.5 ep=0.70 SOLD-YES EV=82.0 win=False pnl=$+11.20 q=16.0
+
+==== T3: WEDGE DECOMPOSITION — is profit concentrated in late-day +1F-ratchet side? ====
+  by entry-hour (UTC):  pnl$  ct  n   c/ct
+    h00Z  $  +43.57      639    514  +6.817
+    h01Z  $  +27.15      640    430  +4.239
+    h02Z  $  +38.37      685    443  +5.600
+    h03Z  $  +13.50      735    345  +1.838
+    h04Z  $  +19.57      610    314  +3.207
+    h05Z  $   +5.83      350    413  +1.664
+    h06Z  $  +14.96      288    242  +5.187
+    h07Z  $   +0.39      409    318  +0.096
+    h08Z  $  +16.56      243    221  +6.814
+    h09Z  $  +14.49      222    283  +6.536
+    h10Z  $  -11.82      359    348  -3.290
+    h11Z  $   -4.23      421    409  -1.005
+    h12Z  $   -3.28      613    797  -0.536
+    h13Z  $  +24.61     1008   1052  +2.440
+    h14Z  $  -35.26     1250   1240  -2.822
+    h15Z  $  -37.14     1575   1424  -2.358
+    h16Z  $  -31.04     1454   1364  -2.135
+    h17Z  $  -24.31     2057   1538  -1.181
+    h18Z  $  -42.03     1687   1352  -2.491
+    h19Z  $  -22.41     1866   1333  -1.201
+    h20Z  $ +102.54     1476    958  +6.948
+    h21Z  $  -52.05     1490   1002  -3.494
+    h22Z  $  +71.75     1020    583  +7.032
+    h23Z  $  +64.86      696    376  +9.323
+  by orientation:
+    LONG-YES  $  +37.48     7518   5745  +0.499 c/ct
+    SOLD-YES  $ +157.08    14276  11554  +1.100 c/ct
+  lots where settled EV moved AGAINST entry side: 5745/17299 (33%)
+
+==== T4: GATE SELECTION — gated ON-cohort vs no-gate null (HOLD0, SWEEP) ====
+  GATED (Study-4 rule)  HOLD0: $+194.56  fills=17299  unres=0
+  NO-GATE (every print) HOLD0: $+55.18  fills=45234  unres=0
+  -> gate selection effect: $+139.38
+
+DONE 2026-11-28 18:09 UTC. DISCOVERY ONLY.
