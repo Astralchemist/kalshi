@@ -1,6 +1,6 @@
-# papermaker.py — LP1 live-paper three-tier engine (STUDY PRE-REGistered 2026-11-27, 08-prereg/)
+# papermaker.py — LP1 live-paper three-tier engine (STUDY PRE-REGistered 2026-11-27, studies/05-live-paper/)
 # Zero-money: reads ONLY public unauthenticated Kalshi REST v2 endpoints (same family as rec3.py),
-# records decision/fill tapes into datap/, enforces frozen gate & per-(tier,model) caps.
+# records decision/fill tapes into data/lp1/, enforces frozen gate & per-(tier,model) caps.
 # NO halts. All accounting recomputable offline from tapes; state.jsonl enables restart-replay.
 # Frozen numerics: s=0.10 | H=300s release | chase: mom60 > +0.5c toward taker | thin: hit-side
 # depth share < 0.3 | book age tol 30s | two-sided only | dedup trade ids | block prints excluded.
@@ -63,6 +63,32 @@ def fetch_book(tk):
     bsz = sum(s for p, s in yes if p == bb)
     asz = sum(s for p, s in no if abs(p - (1 - ba)) < 1e-9)
     return {"ts": now(), "tk": tk, "bb": bb, "ba": ba, "bsz": bsz, "asz": asz}
+
+# --- A2 (2026-11-28, telemetry-only): boundary-strike / +1F-wedge tags. Additive fill
+# fields; NO gate/cap/fill-model/P&L change. finding-8: settled=obs-max+1F is MODAL (52.5%),
+# KXHIGH resolves strictly-greater -> integer-adjacent strikes are mispriced by a market that
+# assumes a symmetric residual. wedge_side = sign of d(payoff)/d(settlement) for THIS fill:
+#   +1 = position GAINS if settlement ratchets +1F vs the strike-implied level (we are on the
+#       collecting side of the wedge), -1 = position PAYS for it, 0 = not boundary-adjacent.
+def strike_tags(tk):
+    try:
+        suffix = tk.rsplit("-", 1)[1]
+        kind = suffix[0]                      # 'B' (below) or 'T' (above)
+        strike = float(suffix[1:])
+    except Exception:
+        return 0.0, 1.0, False, 0
+    dist = abs(strike - round(strike))
+    is_boundary = dist < 0.26                 # within a quarter-degree of an integer
+    # payoff as a function of settled EV 'e' for a maker fill at yes-price yp:
+    #   isy True  -> maker SOLD YES (long NO): payoff_no(e) = 1 if e <= strike else 0  (B: 'greater than' resolves YES when e>strike)
+    #   isy False -> maker BOUGHT YES (long YES): payoff_yes(e) = 1 if e > strike else 0
+    # d(payoff)/d(e) at e=strike: a +1F ratchet (e rising) FLIPS a B-strike from NO-wins to YES-wins.
+    #   long NO (isy True)  on B: e rising HURTS  -> wedge_side -1
+    #   long YES(isy False) on B: e rising HELPS  -> wedge_side +1
+    #   T-strike ('above N' resolves YES when e > N is the SAME 'greater than' semantics here;
+    #   KXHIGH T/B both use strictly-greater on the numeric) -> same sign as B for the ratchet.
+    wedge = (-1 if isy else +1) if is_boundary else 0
+    return strike, dist, is_boundary, wedge
 
 deadline_f = ".papermaker.deadline"
 END = float(open(deadline_f).read()) if os.path.exists(deadline_f) else (now() + DUR)
@@ -176,6 +202,7 @@ while now() < END:
                     if not ON: continue
                     ev = tk.rsplit("-", 1)[0]
                     depth_at_best = (b0["asz"]) if isy else (b0["bsz"])
+                    _strike, _dist, _isb, _wedge = strike_tags(tk)   # A2 telemetry tags
                     for tier, (CAPTOT, CONCEV) in TIERS.items():
                         want = {"SWEEP": cp * S, "PROPT": min(depth_at_best * S, cp)}
                         taken_any = False
@@ -190,7 +217,9 @@ while now() < END:
                             fl_.write(json.dumps(dict(tier=tier, model=model, id=tid,
                                                       ts=round(ts_recv, 3), tk=tk, ev=ev,
                                                       isy=isy, yp=yp,
-                                                      q=q, rel=round(ts_recv + H, 3))) + "\n")
+                                                      q=q, rel=round(ts_recv + H, 3),
+                                                      strike=_strike, dist_to_int=_dist,
+                                                      is_boundary=_isb, wedge_side=_wedge)) + "\n")
                             nfill_rows[f"{tier}/{model}"] += 1; taken_any = True
                         if not taken_any:
                             fl_.write(json.dumps(dict(tier=tier, model="MISS", id=tid,
