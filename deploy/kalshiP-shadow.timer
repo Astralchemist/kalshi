@@ -1,0 +1,7 @@
+[Unit]
+Description=Kalshi LP1 shadow-exit-lab nightly rerun (after settle batch lands)
+[Timer]
+OnCalendar=*-*-* 13:45:00 UTC
+Persistent=true
+[Install]
+WantedBy=timers.target
