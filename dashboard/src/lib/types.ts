@@ -35,6 +35,28 @@ export interface LadderRung {
   tripped: boolean;
 }
 
+export interface CritModel {
+  model: "SWEEP" | "PROPT";
+  settled_pnl: number;      // $ realized inside P-window (this model band)
+  ct: number;              // contracts settled-realized in window
+  exp_c: number | null;    // realized cents/contract in window
+  wl: [number, number];
+  events: number;
+  pct_of_ct_min: number;   // progress toward P1's ct >= 8,000 requirement
+}
+
+export interface CritState {
+  in_window: boolean;
+  window: string;
+  sweep: CritModel;
+  propt: CritModel;
+  p1_thr: { exp_c: number; ct: number; events: number };
+  days: Record<string, number>;   // UTC-date -> settle-$ that date (PROPT basis)
+  days_pos: number;
+  days_tot: number;
+  maxdd: number;                  // negative $ vs deposit (P4)
+}
+
 export interface TierState {
   deposit: number;
   cap_tot: number;
@@ -48,12 +70,19 @@ export interface TierState {
   realized_settle: number;
   ledgers: Record<"SWEEP" | "PROPT", ModelLedger>;
   anatomy: Anatomy;
+  crit?: CritState;
+  pending?: { n: number; ct: number };   // released lots awaiting settled results
+  day_ct?: Record<"SWEEP" | "PROPT", number>; // contracts filled today (UTC) per ledger
+  unreal?: number;                        // mark-to-mid $ of all unsettled lots (telemetry)
+  unreal_cov?: number;                    // share of unsettled lots that had a live mid
 }
 
 export interface EventRow {
   ev: string; city: string;
-  q: Record<TierId, number>;
-  lock: number;
+  q: Record<TierId, number>;      // SWEEP-band ct (vs per-event conc ceiling)
+  q_all?: Record<TierId, number>; // both bands, per account
+  lock_t?: Record<TierId, number>;// exact committed $ per account (both bands)
+  lock: number;                   // legacy pooled figure — do not show per account
   worst: number;
   pinned: boolean;
 }
@@ -98,6 +127,8 @@ export interface Snapshot {
   positions: EventRow[];
   markets: MarketRow[];
   lots?: LotRow[];
+  lots_t?: Record<TierId, LotRow[]>;
+  rings_t?: Record<TierId, { equity: Point[]; lock_hist: Point[]; unreal?: Point[]; total?: Point[] }>;
   ladder?: Record<TierId, Record<"day" | "week" | "month", LadderRung>>;
   day_realized?: Record<TierId, Record<string, number>>;
 

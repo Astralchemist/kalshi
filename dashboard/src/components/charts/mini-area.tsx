@@ -48,7 +48,7 @@ export function MiniArea({
     info: "#57b6ff",
     neutral: "rgba(255,255,255,0.55)",
   }[tone];
-  const gid = React.useId();
+  const gid = React.useId().replace(/:/g, "");
   const { line, area, last } = React.useMemo(() => buildPath(points, w, h), [points, w, h]);
   return (
     <svg
@@ -57,7 +57,7 @@ export function MiniArea({
       className={cn("block w-full select-none", className)}
       style={{ height: h }}
     >
-      <defs>{Solid({ id: gid.replace(/:/g, ""), color: colors })}</defs>
+      <defs>{Solid({ id: gid, color: colors })}</defs>
       <path d={area} fill={`url(#${gid})`} />
       <path d={line} fill="none" stroke={colors} strokeWidth={1.4} strokeLinejoin="round" strokeLinecap="round" />
       {last && (

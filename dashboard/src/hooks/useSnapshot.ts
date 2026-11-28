@@ -14,7 +14,7 @@ export function useSnapshot(url = "/snapshot.json", pollMs = 4000) {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const j = (await r.json()) as Snapshot;
       setSnap(j);
-      setAge((Date.now() / 1000) - j.t);
+      setAge(Math.max(0, Math.round(Date.now() / 1000 - j.t)));
       setErr(null);
     } catch (e) {
       setErr(String((e as Error).message ?? e));

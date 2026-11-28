@@ -24,6 +24,7 @@ TIERS = {"T600": (600, 80, 10), "T1000": (1000, 400, 40), "T2500": (2500, 1000, 
 VERDICT_TS = dt.datetime(2026, 12, 27, 14, 0, tzinfo=dt.timezone.utc).timestamp()
 XMAS_TS    = dt.datetime(2026, 12, 19, tzinfo=dt.timezone.utc).timestamp()
 POST_TS    = dt.datetime(2026, 12, 27, tzinfo=dt.timezone.utc).timestamp()
+EVAL_FROM  = dt.datetime(2026, 12, 1, 0, 0, tzinfo=dt.timezone.utc).timestamp()   # frozen P-window start
 
 def log(m): print(f"[{dt.datetime.now(dt.timezone.utc):%Y-%m-%d %H:%M:%S}] {m}", flush=True)
 
@@ -68,32 +69,22 @@ REAL_T=collections.defaultdict(float)   # tier->$ settled
 REAL_D={}                              # (tier,"YYYY-MM-DD") -> $ settled  [virtual-ladder day buckets]
 WL=collections.Counter()                # (tier,W|L|Z,model)
 FILLS_TOT=collections.Counter(); MISSES=collections.Counter()
+DAYCT=collections.Counter()             # (tier,model,"YYYY-MM-DD") -> contracts filled that UTC day
+def _day_ct(f):
+    d=dt.datetime.fromtimestamp(f["ts"],dt.timezone.utc).strftime("%Y-%m-%d")
+    DAYCT[(f["tier"],f["model"],d)]+=float(f["q"])
 # Virtual halt ladder (TELEMETRY ONLY — paper mode has NO halts by frozen design).
 # Prereg amendment A1 (2026-11-27, additive, pre-first-settle): ladder thresholds prorated
 # linearly by deposit: tier_ladder = dep/1000 x {-150/day, -400/week, -600/month}.
 LADDER={"day":-150.0,"week":-400.0,"month":-600.0}
 TRIPS=collections.Counter(); LASTTRIP={}
 PREV_EVQ=[None]        # [len(EVQ) of previous tick] -> detects nightly EVF arrivals
+# frozen-criteria progress accumulators (gated to fills ts >= EVAL_FROM):
+CR_M={}; CR_Q={}; CR_WL={}; CR_EV={}; CR_DAYS={}; CR_DAYN={}
+CR_EQ={}; CR_PK={}; CR_DDV={}
 
 load_evs()
 log(f"boot: evALL={len(EVQ):,} resolved markets")
-
-cutoff=time.time()-36*3600
-for l in open(f"{D}/fills.jsonl"):
-    try: f=json.loads(l)
-    except Exception: continue
-    if f.get("model")=="MISS": MISSES[f["tier"]]+=1; continue
-    FILLS_TOT[f"{f['tier']}/{f['model']}"]+=1
-    rel=f["ts"]+H
-    if rel<=time.time():
-        # already released before boot — realize it now against evALL if resolvable
-        tk=f["tk"]; win=EVQ.get(tk)
-        if win is not None:
-            _realize_tally(f,win,add_pnl=True)
-        else:
-            PENDING.append(f)
-    else:
-        OPEN[(f["tier"],f["model"])].append(f)
 
 def _realize_tally(f,win):
     ep=float(f["yp"]); q=float(f["q"]); isy=bool(f["isy"])
@@ -103,7 +94,34 @@ def _realize_tally(f,win):
     k=(f["tier"],day)
     REAL_D[k]=REAL_D.get(k,0.0)+pnl
     WL[(f["tier"],"W" if pnl>0 else ("L" if pnl<0 else "Z"),f["model"])]+=1
+    # ---- frozen-criteria progress accumulators: only fills INSIDE the P-window count ----
+    if f["ts"]>=EVAL_FROM:
+        kk=(f["tier"],f["model"])
+        CR_M[kk]=CR_M.get(kk,0.0)+pnl
+        CR_Q[kk]=CR_Q.get(kk,0.0)+q
+        wl=CR_WL.setdefault(kk,[0,0])
+        if pnl>0: wl[0]+=1
+        elif pnl<0: wl[1]+=1
+        CR_EV.setdefault(kk,set()).add(f["ev"])
+        if f["model"]=="PROPT":                    # P3 day-robustness is defined on PROPT
+            dk=(f["tier"],day)
+            CR_DAYS[dk]=CR_DAYS.get(dk,0.0)+pnl
+            CR_DAYN[f["tier"]]=CR_DAYN.get(f["tier"],set())|{day}
+        _upd_maxdd(f["tier"],pnl,day)
     return pnl
+
+# criterion-state helpers (in-window only) -----------------------------------
+def _upd_maxdd(tier,pnl,day):
+    """running peak/trough of the IN-WINDOW cumulative settle series per tier (P4 proxy)."""
+    days=CR_EQ.setdefault(tier,[])
+    if not days or days[-1][0]!=day:
+        days.append([day,(days[-1][1] if days else 0.0)+pnl])
+    else:
+        days[-1][1]=days[-1][1]+pnl
+    cur=days[-1][1]
+    CR_PK[tier]=max(CR_PK.get(tier,cur),cur)
+    CR_DDV[tier]=min(CR_DDV.get(tier,0.0),cur-CR_PK[tier])
+
 
 def ladder_state():
     """virtual-ladder telemetry per tier from REAL_D buckets (settle-basis, lag-aware)"""
@@ -134,6 +152,23 @@ def ladder_state():
         out[t]=st
     return out
 
+cutoff=time.time()-36*3600
+for l in open(f"{D}/fills.jsonl"):
+    try: f=json.loads(l)
+    except Exception: continue
+    if f.get("model")=="MISS": MISSES[f["tier"]]+=1; continue
+    FILLS_TOT[f"{f['tier']}/{f['model']}"]+=1; _day_ct(f)
+    rel=f["ts"]+H
+    if rel<=time.time():
+        # already released before boot — realize it now against evALL if resolvable
+        tk=f["tk"]; win=EVQ.get(tk)
+        if win is not None:
+            _realize_tally(f,win)
+        else:
+            PENDING.append(f)
+    else:
+        OPEN[(f["tier"],f["model"])].append(f)
+
 books=Tape(f"{D}/books.jsonl"); trades=Tape(f"{D}/trades.jsonl")
 decs=Tape(f"{D}/decisions.jsonl"); fills=Tape(f"{D}/fills.jsonl")
 BKBUF={}; BKBUF_S=20*60
@@ -141,6 +176,27 @@ DECW=[]; TRW=[]
 R=dict(equity=Ring(240,120), mid_now=Ring(360,10), lock_hist=Ring(720,30),
        pulse_books=Ring(400,5), pulse_trades=Ring(400,5), dec_mix=Ring(400,5))
 ACT=collections.deque(maxlen=24)
+# per-account series (no pooling): settle-cum equity + committed$ history
+RT={t:dict(equity=Ring(240,120), lock_hist=Ring(720,30), unreal=Ring(720,30), total=Ring(720,30)) for t in TIERS}
+
+def _mid(tk):
+    """latest book mid for a strike (None if no book in the 20-min buffer)"""
+    v=BKBUF.get(tk)
+    if not v: return None
+    _,bb,ba=v[-1][:3]
+    if bb is None or ba is None: return None
+    return (bb+ba)/2.0
+
+def _unreal(fs):
+    """mark-to-mid of unsettled lots. maker long YES (taker bought NO, isy False): (mid-ep)*q;
+       maker short YES (isy True): (ep-mid)*q. Telemetry only — verdict is settle-basis."""
+    u=0.0; marked=0; n=0
+    for f in fs:
+        n+=1; m=_mid(f["tk"])
+        if m is None: continue
+        ep=float(f["yp"]); q=float(f["q"])
+        u+=((ep-m)*q) if f["isy"] else ((m-ep)*q); marked+=1
+    return u,marked,n
 
 while True:
     T0=time.time(); load_evs()
@@ -189,7 +245,7 @@ while True:
     PENDING=still
     for f in newf:
         if f.get("model")=="MISS": MISSES[f["tier"]]+=1; continue
-        FILLS_TOT[f"{f['tier']}/{f['model']}"]+=1
+        FILLS_TOT[f"{f['tier']}/{f['model']}"]+=1; _day_ct(f)
         if f["ts"]+H>T0: OPEN[(f["tier"],f["model"])].append(f)
         else:
             win=EVQ.get(f["tk"])
@@ -199,6 +255,12 @@ while True:
     tot_open=0.0; tot_lock=0.0; tiers_out={}; wl_all=[0,0]
     posEv=collections.defaultdict(lambda:{t:0.0 for t in TIERS})
     posLockE=collections.defaultdict(float)
+    posLockT=collections.defaultdict(lambda:{t:0.0 for t in TIERS})   # ev -> tier -> committed$ (both bands)
+    posQT=collections.defaultdict(lambda:{t:0.0 for t in TIERS})      # ev -> tier -> ct (both bands)
+    LOTS_T={t:collections.defaultdict(lambda: {"lock":0.0,"ev":None,
+                                           "Lq":collections.defaultdict(float),"Sq":collections.defaultdict(float),
+                                           "Lc":collections.Counter(),"Sc":collections.Counter(),
+                                           "n":0}) for t in TIERS}
     LOTS=collections.defaultdict(lambda: {"lock":0.0,"ev":None,
                                            "Lq":collections.defaultdict(float),"Sq":collections.defaultdict(float),
                                            "Lc":collections.Counter(),"Sc":collections.Counter(),
@@ -217,14 +279,19 @@ while True:
                 mq+=q; ml+=l; ne.add(f["ev"])
                 # orientation grain: maker BOUGHT YES (taker bought NO -> f["isy"]==False)
                 # pays ep*q cash upfront; maker SOLD YES posts (1-ep)*q venue margin
+                LT=LOTS_T[t][f["tk"]]
                 if f["isy"]:
                     sq+=q; sl+=(1.0-ep)*q
                     LOTS[f["tk"]]["Sq"][m]+=q
                     LOTS[f["tk"]]["Sc"][m]+=q*ep   # avg on entry-price basis
+                    LT["Sq"][m]+=q; LT["Sc"][m]+=q*ep
                 else:
                     lq+=q; llq+=ep*q
                     LOTS[f["tk"]]["Lq"][m]+=q; LOTS[f["tk"]]["Lc"][m]+=q*ep
+                    LT["Lq"][m]+=q; LT["Lc"][m]+=q*ep
                 LOTS[f["tk"]]["lock"]+=l; LOTS[f["tk"]]["ev"]=f["ev"]; LOTS[f["tk"]]["n"]+=1
+                LT["lock"]+=l; LT["ev"]=f["ev"]; LT["n"]+=1
+                posLockT[f["ev"]][t]+=l; posQT[f["ev"]][t]+=q
                 if m=="SWEEP":
                     posEv[f["ev"]][t]+=q; posLockE[f["ev"]]+=l
             led[m]=dict(q_open=mq,lock=ml,n_ev=len(ne),fills=FILLS_TOT[f"{t}/{m}"],
@@ -237,6 +304,26 @@ while True:
         wc_theoretical=cap*2                                   # both bands at 100% fills
         obs_ratio=(tl/tq) if tq>50 else None                    # live observed committed-$/ct
         realistic_max_lock=round((obs_ratio if obs_ratio else 0.75)*wc_theoretical,2)
+        # ---- frozen-criterion live progress (P-window only; verdict is eval-script-only) --
+        def _crit_for(m):
+            kk=(t,m)
+            M=CR_M.get(kk,0.0); Q=CR_Q.get(kk,0.0); wl=CR_WL.get(kk,[0,0])
+            evs=len(CR_EV.get(kk,set()))
+            exp_c=(100.0*M/Q) if Q>0 else None          # cents/contract realized
+            return dict(model=m,settled_pnl=round(M,2),ct=round(Q,1),
+                        exp_c=(round(exp_c,3) if exp_c is not None else None),
+                        wl=wl,events=evs,
+                        pct_of_ct_min=round(100*Q/8000,1))   # progress toward P1 ct>=8,000
+        crit=dict(
+            in_window=time.time()>=EVAL_FROM,
+            window="DEC01–26",
+            sweep=_crit_for("SWEEP"), propt=_crit_for("PROPT"),
+            p1_thr={"exp_c":0.35,"ct":8000,"events":20},
+            days={d:round(v,2) for (tt,d),v in CR_DAYS.items() if tt==t},
+            days_pos=sum(1 for d,v in ((d,v) for (tt,d),v in CR_DAYS.items() if tt==t) if v>0),
+            days_tot=len(CR_DAYN.get(t,set())),
+            maxdd=round(CR_DDV.get(t,0.0),2),       # negative $ ; P4 guard: |maxdd| <= deposit
+        )
         anatomy=dict(free=round(dep-tl,2),
                      committed=round(tl,2),
                      long_cash=round(t_long_l,2), short_margin=round(t_short_l,2),
@@ -250,16 +337,24 @@ while True:
                              "fill-model) is an independent bound-book capped at CAP_TOT; the "
                              "one notional deposit backs BOTH books. Settle next morning: "
                              "$1 winners / $0 losers, no exit transaction.")
+        _today=dt.datetime.fromtimestamp(T0,dt.timezone.utc).strftime("%Y-%m-%d")
+        _ur=_unreal([f for m_ in ("SWEEP","PROPT") for f in OPEN[(t,m_)]]+[f for f in PENDING if f["tier"]==t])
         tiers_out[t]=dict(deposit=dep,cap_tot=cap,conc_ev=conc,open=tq,lock=tl,worst_case=tl,
                           fills_tot=FILLS_TOT[f"{t}/SWEEP"]+FILLS_TOT[f"{t}/PROPT"],
                           misses=MISSES[t],
                           wl=[sum(WL[(t,"W",m)] for m in ("SWEEP","PROPT")),
                               sum(WL[(t,"L",m)] for m in ("SWEEP","PROPT"))],
-                          realized_settle=REAL_T[t],ledgers=led,anatomy=anatomy)
+                          realized_settle=REAL_T[t],ledgers=led,anatomy=anatomy,crit=crit,
+                          # released lots still waiting on next-morning settled results (this account only)
+                          day_ct={m_:round(DAYCT[(t,m_,_today)],1) for m_ in ("SWEEP","PROPT")},
+                          unreal=round(_ur[0],2), unreal_cov=round(_ur[1]/_ur[2],3) if _ur[2] else 1.0,
+                          pending=dict(n=sum(1 for f in PENDING if f["tier"]==t),
+                                       ct=round(sum(float(f["q"]) for f in PENDING if f["tier"]==t),1)))
         tot_open+=tq; tot_lock+=tl
         wl_all[0]+=tiers_out[t]["wl"][0]; wl_all[1]+=tiers_out[t]["wl"][1]
 
     rowsP=[]
+    for ev in posLockT: posEv[ev]            # touch: PROPT-only events get a row too
     for ev,qs in posEv.items():
         pin=False
         for t,(dep,cap,conc) in TIERS.items():
@@ -267,21 +362,25 @@ while True:
         rowsP.append(dict(ev=ev,
                           city=ev.split("-")[0].replace("KXHIGHT","").replace("KXHIGH",""),
                           q={t:qs[t] for t in TIERS}, lock=posLockE[ev],
+                          lock_t={t:round(posLockT[ev][t],2) for t in TIERS},
+                          q_all={t:round(posQT[ev][t],1) for t in TIERS},
                           worst=posLockE[ev], pinned=pin))
     rowsP.sort(key=lambda r:-r["lock"])
 
     # strike-level LOTS roster (full grain across bands): top by lock$
-    lots_rows=[]
-    for tk,a in LOTS.items():
+    def _lot_rows(src):
         def avg(c,q):
             tot=sum(c.values()); qv=sum(q.values())
             return round(tot/qv,3) if qv else 0.0
-        lots_rows.append(dict(tk=tk,ev=a["ev"],lock=round(a["lock"],2),
-                              sqLq=round(a["Lq"]["SWEEP"],1),sqSq=round(a["Sq"]["SWEEP"],1),
-                              ptLq=round(a["Lq"]["PROPT"],1),ptSq=round(a["Sq"]["PROPT"],1),
-                              avgLq=avg(a["Lc"],a["Lq"]),avgSq=avg(a["Sc"],a["Sq"]),
-                              n=a["n"]))
-    lots_rows.sort(key=lambda r:-r["lock"])
+        rows=[dict(tk=tk,ev=a["ev"],lock=round(a["lock"],2),
+                   sqLq=round(a["Lq"]["SWEEP"],1),sqSq=round(a["Sq"]["SWEEP"],1),
+                   ptLq=round(a["Lq"]["PROPT"],1),ptSq=round(a["Sq"]["PROPT"],1),
+                   avgLq=avg(a["Lc"],a["Lq"]),avgSq=avg(a["Sc"],a["Sq"]),
+                   n=a["n"]) for tk,a in src.items()]
+        rows.sort(key=lambda r:-r["lock"])
+        return rows
+    lots_rows=_lot_rows(LOTS)
+    lots_t={t:_lot_rows(LOTS_T[t])[:16] for t in TIERS}
     ladder=ladder_state()
     day_real={}
     for t in TIERS:
@@ -311,6 +410,11 @@ while True:
     onr=(sum(1 for x in DECW if x[1])/max(1,len(DECW)))
     R["dec_mix"].push(T0,onr)
     R["mid_now"].push(T0,sum(REAL_T.values()))
+    for t in TIERS:
+        RT[t]["equity"].push(T0,REAL_T[t])
+        RT[t]["lock_hist"].push(T0,tiers_out[t]["lock"])
+        RT[t]["unreal"].push(T0,tiers_out[t]["unreal"])
+        RT[t]["total"].push(T0,REAL_T[t]+tiers_out[t]["unreal"])
 
     hb_age=999; cyc=0; err=0
     try:
@@ -335,7 +439,8 @@ while True:
                        open_ct=tot_open,cap_tot_all=sum(v[1]*2 for v in TIERS.values()),
                        realized_settle=sum(REAL_T.values()),wl=wl_all,
                        worst_case_tot=tot_lock),
-              tiers=tiers_out,positions=rowsP[:14],markets=mkts[:16],lots=lots_rows[:22],
+              tiers=tiers_out,positions=rowsP[:14],markets=mkts[:16],lots=lots_rows[:22],lots_t=lots_t,
+              rings_t={t:{k:[{"t":x,"v":v} for x,v in buf.buf] for k,buf in RT[t].items()} for t in TIERS},
               ladder=ladder,day_realized=day_real,
               rings={k:[{"t":t,"v":v} for t,v in buf.buf] for k,buf in R.items()},
               activity=list(ACT)[-8:])

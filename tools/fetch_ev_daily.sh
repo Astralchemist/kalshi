@@ -4,9 +4,13 @@
 # NEW market rows to ~/kalshi/datap/evALL.jsonl. Idempotent, append-only, dedupes on ticker.
 set -u
 cd "$(dirname "$0")/.." || exit 1
-D1=$(date -u -d "2 days ago" +%y%b%d)
-D2=$(date -u -d "1 days ago" +%y%b%d)
-TODAY=$(date -u +%y%b%d)
+# FIX 2026-11-28: event tickers are UPPER-CASE (26NOV27); `date +%b` yields title case (Nov).
+# Uppercase the day-codes before use. (Bug found via fetch_ev_daily.log: first nightly run
+# fetched "KXHIGHNY-26Nov27" -> NO MARKETS for all 24 events, so zero lots realized.)
+D1=$(date -u -d "2 days ago" +%y%b%d); D1=${D1^^}
+D2=$(date -u -d "1 days ago" +%y%b%d); D2=${D2^^}
+TODAY=$(date -u +%y%b%d); TODAY=${TODAY^^}
+echo "[fetch_ev_daily] $(date -u +'%Y-%m-%d %H:%M:%SZ') fetching D1=$D1 D2=$D2 TODAY=$TODAY"
 mkdir -p datap
 python3 -I tools/fetch_ev3.py "$D1" "$D2" "$TODAY" >> 04-raw-outputs/fetch_ev_daily.log 2>&1
 # fetch_ev3.py writes to forecast/gapstudy/ev3.jsonl; mirror into datap/evALL.jsonl w/ dedup

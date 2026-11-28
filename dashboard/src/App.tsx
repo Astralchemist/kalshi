@@ -9,8 +9,12 @@ import { Progress } from "@/components/ui/progress";
 import { Table, THead, Th, Tr, TBody, Td } from "@/components/ui/table";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { MiniArea } from "@/components/charts/mini-area";
-import type { Snapshot, TierId, EventRow, MarketRow, LotRow, LadderRung } from "@/lib/types";
+import type { Snapshot, TierId, EventRow, MarketRow, LotRow } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { TIERS, DEP, CAPS, CONC, fmtBA, sliceRing, HitShare, BandRow, LadderChips, InfoHint, AccountCard, SeriesLanes, LotsTable, ActivityFeed, NextUp, LAUNCH_T, isCapPinned, type Win } from "@/components/shared";
+import { Sidebar, type View } from "@/components/shell/Sidebar";
+import { AccountView } from "@/views/AccountView";
+import { PerformanceCard, VarianceCalculator } from "@/views/OverviewPanels";
 import {
   Activity,
   ArrowUpRight,
@@ -24,50 +28,35 @@ import {
   Wallet,
 } from "lucide-react";
 
-const TIERS: TierId[] = ["T600", "T1000", "T2500"];
-const DEP: Record<TierId, number> = { T600: 600, T1000: 1000, T2500: 2500 };
-const CAPS: Record<TierId, number> = { T600: 80, T1000: 400, T2500: 1000 };
-
-/* ---------- helpers ---------- */
-
-const fmtBA = (v: number | null) => (v == null ? "—" : `${(v * 100).toFixed(0)}¢`);
-const hoursOf: Record<"1H" | "6H" | "ALL", number> = { "1H": 1, "6H": 6, ALL: 720 };
-function sliceRing<T extends { t: number }>(ring: T[], win: keyof typeof hoursOf): T[] {
-  if (!ring.length) return [];
-  const cut = Date.now() / 1000 - hoursOf[win] * 3600;
-  const s = ring.filter((p) => p.t >= cut);
-  return s.length > 1 ? s : [s[0], ring.at(-1)!];
-}
-
-function HitShare({ share }: { share: number }) {
-  return (
-    <div className="flex items-center gap-1.5">
-      <span className={cn("num text-[11px]", share > 0.7 ? "text-warning" : "")}>
-        {(share * 100).toFixed(0)}%
-      </span>
-      <div className="relative h-[5px] w-10 rounded-full bg-raised ring-1 ring-inset ring-line overflow-hidden">
-        <div
-          className="absolute inset-y-0 left-0 rounded-full bg-accent"
-          style={{ width: `${Math.min(100, share * 100)}%`, transition: "width .6s cubic-bezier(.16,1,.3,1)" }}
-        />
-      </div>
-    </div>
-  );
-}
-
 /* ---------- Band 0 · Context bar ---------- */
 
-function ContextBar({ snap, age }: { snap: Snapshot | null; age: number }) {
+function ContextBar({ snap, age, view, setView }: { snap: Snapshot | null; age: number; view: View; setView: (v: View) => void }) {
   const live = age <= 15;
   const days = snap?.days_to_verdict;
   return (
     <div className="sticky top-0 z-40 flex flex-wrap items-center gap-2 border-b border-line bg-background/85 px-4 py-2.5 backdrop-blur-md">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 md:hidden">
         <span className="grid size-6 place-items-center rounded-md bg-accent-dim ring-1 ring-accent/30">
           <Activity className="size-3.5 text-accent" />
         </span>
         <span className="text-[13px] font-semibold heading tracking-tight">LP1 · Live Paper Desk</span>
-        <Badge variant="outline" className="hidden sm:inline-flex">RUN&nbsp;#32</Badge>
+      </div>
+      <div className="hidden items-center gap-2 md:flex">
+        <span className="text-[13px] font-semibold heading tracking-tight">
+          {view === "OVERVIEW" ? "Overview" : `Account ${view}`}
+        </span>
+        <span className="text-[11px] text-fg-dim">
+          {view === "OVERVIEW" ? "three independent accounts · one engine" : `$${DEP[view]} deposit · frozen-criteria progress`}
+        </span>
+      </div>
+      {/* mobile view switcher (sidebar is md+) */}
+      <div className="order-last w-full md:hidden">
+        <AnimatedSegmented
+          size="xs"
+          value={view}
+          onChange={setView as never}
+          options={[{ value: "OVERVIEW", label: "ALL" }, ...TIERS.map((t) => ({ value: t, label: t }))]}
+        />
       </div>
       <div className="ml-auto flex items-center gap-1.5 text-[11px]">
         <Badge variant={snap?.regime === "XMASWK" ? "warning" : "default"}>
@@ -98,93 +87,35 @@ function SkeletonKpis() {
   );
 }
 
-function KpiBand({ snap, basis }: { snap: Snapshot | null; basis: "SETTLE" | "MID" }) {
+function KpiBand({ snap, setView }: { snap: Snapshot | null; setView: (v: View) => void }) {
   if (!snap) return <SkeletonKpis />;
-  const k = snap.kpi;
-  const pnlShown = basis === "SETTLE" ? k.realized_settle : (snap.rings.mid_now.at(-1)?.v ?? 0);
   const onRate = snap.on_rate_1h;
   return (
     <>
-      <KpiCard
-        icon={<Wallet />}
-        eyebrow="Capital"
-        title={`Notional deposit base $${k.deposits_tot.toLocaleString()} · zero money is live`}
-        value={<NumberTicker value={k.lock_tot} prefix="$" precision={2} />}
-        delta={null}
-        sub={
-          <>
-            locked now ·{" "}
-            <b className="num">{(100 * k.lock_pct_base).toFixed(1)}%</b> of base · WC posted{" "}
-            <span className="num">${k.worst_case_tot.toFixed(0)}</span> · free{" "}
-            <span className="num">${(k.deposits_tot - k.lock_tot).toFixed(2)}</span>
-          </>
-        }
-        tone="accent"
-      />
-      <KpiCard
-        icon={<Layers3 />}
-        eyebrow="Exposure"
-        title="Contracts accumulated across all six ledgers right now"
-        value={
-          <>
-            <NumberTicker value={k.open_ct} precision={0} />{" "}
-            <span className="text-fg-dim text-xs">/ {k.cap_tot_all.toLocaleString()} ct cap</span>
-          </>
-        }
-        delta={null}
-        sub={
-          <div className="flex items-center gap-2">
-            <Progress
-              value={k.cap_tot_all ? (k.open_ct / k.cap_tot_all) * 100 : 0}
-              tone={k.open_ct / Math.max(k.cap_tot_all, 1) > 0.92 ? "warn" : "neutral"}
-              instant
-              className="h-1 w-16"
-            />
-            <span className="num text-fg-dim">
-              fills <b>{k.wl[0] + k.wl[1]}</b> released
-            </span>
+      {TIERS.map((t) => (
+        <AccountCard key={t} tier={t} snap={snap} onOpen={() => setView(t)} />
+      ))}
+      {/* gate health: the one engine-wide metric — slim strip below 2xl, a card at 2xl */}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-[var(--radius)] bg-surface px-4 py-3 ring-1 ring-line sm:col-span-3 2xl:col-span-1 2xl:flex-col 2xl:items-start 2xl:justify-between">
+        <span className="flex items-center gap-2">
+          <span className={cn("grid size-7 place-items-center rounded-md ring-1 [&_svg]:size-3.5", onRate > 0.25 && onRate < 0.75 ? "bg-success-dim ring-success/25 text-success" : "bg-warning-dim ring-warning/25 text-warning")}>
+            <ShieldCheck />
+          </span>
+          <span className="text-[10px] font-medium uppercase tracking-wider text-fg-dim">Gate health · engine</span>
+        </span>
+        <NumberTicker value={onRate * 100} suffix="%" precision={1} className="text-xl font-semibold" />
+        <div className="flex min-w-[180px] flex-1 flex-col gap-1 2xl:w-full">
+          <div className="relative h-1.5 rounded-full bg-raised ring-1 ring-inset ring-line">
+            <div className="absolute inset-y-0 rounded-full bg-success/25" style={{ left: "25%", width: "50%" }} />
+            <div className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground ring-2 ring-surface" style={{ left: `${Math.min(100, onRate * 100)}%` }} />
           </div>
-        }
-        tone="info"
-      />
-      <KpiCard
-        icon={<ArrowUpRight />}
-        eyebrow="Paper P&L"
-        title={
-          basis === "SETTLE"
-            ? "Settled-realized $ via next-morning settled EVs (lags ~1 day)"
-            : "Mark-to-mid of open exposure right now (telemetry)"
-        }
-        value={<NumberTicker value={pnlShown} prefix="$" precision={2} plus />}
-        delta={null}
-        sub={
-          basis === "SETTLE" ? (
-            <span>
-              released lots W<span className="num"><b>{k.wl[0]}</b></span> / L
-              <span className="num"><b>{k.wl[1]}</b></span>
-              {" · "}MID-now view adds lag-free telemetry
-            </span>
-          ) : (
-            "unrealized; settles confirm each morning 13:30Z"
-          )
-        }
-        tone={pnlShown >= 0 ? "success" : "warning"}
-      />
-      <KpiCard
-        icon={<ShieldCheck />}
-        eyebrow="Gate health"
-        title="Quoting switch ON-rate over recent prints; frozen P6 guard band [25%..75%]"
-        value={<NumberTicker value={onRate * 100} suffix="%" precision={1} />}
-        delta={null}
-        sub={
-          <>
-            prints seen <span className="num">{snap.on_total_dec.toLocaleString()}</span> · OFF chase{" "}
-            <span className="num">{snap.off_chase_1h}</span> / thin{" "}
-            <span className="num">{snap.off_thin_1h}</span> / min
-          </>
-        }
-        tone={onRate > 0.25 && onRate < 0.75 ? "success" : "warning"}
-      />
+          <div className="num flex justify-between text-[9px] text-fg-dim"><span>0%</span><span>P6 guard 25–75%</span><span>100%</span></div>
+        </div>
+        <span className="text-[10.5px] text-fg-muted">
+          prints <span className="num">{snap.on_total_dec.toLocaleString()}</span> · OFF chase <span className="num">{snap.off_chase_1h}</span> / thin{" "}
+          <span className="num">{snap.off_thin_1h}</span> · shared by all accounts
+        </span>
+      </div>
     </>
   );
 }
@@ -192,69 +123,8 @@ function KpiBand({ snap, basis }: { snap: Snapshot | null; basis: "SETTLE" | "MI
 /* ---------- Band 2 · Narrative + charts ---------- */
 
 /* Band-row inside a tier's anatomy: one bound-book (SWEEP | PROPT) */
-function BandRow({ name, led, cap }: { name: "SWEEP" | "PROPT"; led: { q_open: number; lock: number; long_q?: number; short_q?: number; n_ev: number; fills: number }; cap: number }) {
-  const Lq = led.long_q ?? 0, Sq = led.short_q ?? 0, q = led.q_open;
-  return (
-    <div className="flex items-center gap-2 text-[10px]">
-      <span className={cn("w-11 shrink-0 font-semibold", name === "SWEEP" ? "text-accent" : "text-info")}>
-        {name}
-      </span>
-      <div className="flex min-w-0 flex-1 items-center gap-1.5">
-        <div title={`LONG ${Lq.toFixed(1)}ct · cash paid`}>
-          <Progress value={q ? (Lq / Math.max(q, .01)) * 100 : 0} tone="default" instant className="h-[4px] w-full min-w-9" />
-          <span className="num block pt-0.5 leading-none text-fg-dim">L {Lq.toFixed(1)}</span>
-        </div>
-        <div title={`SHORT ${Sq.toFixed(1)}ct · margin posted`} className="w-full">
-          <Progress value={q ? (Sq / Math.max(q, .01)) * 100 : 0} tone="warn" instant className="h-[4px] w-full" />
-          <span className="num block pt-0.5 leading-none text-fg-dim">S {Sq.toFixed(1)}</span>
-        </div>
-        <span className="num ml-auto shrink-0 text-right font-semibold">
-          ${led.lock.toFixed(2)}
-          <span className="block font-normal text-fg-dim">{q.toFixed(0)}/{cap}ct</span>
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function LadderChips({ rungs }: { rungs?: Record<"day" | "week" | "month", LadderRung> }) {
-  if (!rungs) return null;
-  const label = { day: "D", week: "W", month: "M" } as const;
-  return (
-    <div className="flex flex-wrap gap-1">
-      {(["day", "week", "month"] as const).map((k) => {
-        const r = rungs[k];
-        const trip = r.tripped;
-        return (
-          <Tooltip key={k}>
-            <TooltipTrigger asChild>
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[9.5px] num ring-1",
-                  trip ? "bg-danger-dim text-danger ring-danger/30"
-                    : r.used > 0.6 ? "bg-warning-dim text-warning ring-warning/25"
-                    : "bg-raised text-fg-dim ring-line",
-                )}
-              >
-                {label[k]}<span className="font-semibold">${Math.abs(r.thr).toFixed(0)}</span>
-                <span className={r.val < 0 ? "text-danger" : "text-fg-muted"}>{r.val >= 0 ? "+" : ""}{r.val.toFixed(1)}</span>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>
-              virtual-ladder {k}: settle-basis ${r.val.toFixed(2)} vs threshold ${r.thr.toFixed(2)}
-              ({Math.round(r.used * 100)}% of rung consumed{trip ? ` · TRIPPED ×${r.trips}` : ""}). Paper mode
-              never halts — trips are telemetry for sizing real halt rules.
-            </TooltipContent>
-          </Tooltip>
-        );
-      })}
-    </div>
-  );
-}
-
 function CapitalBaseCard({ snap }: { snap: Snapshot | null }) {
   if (!snap) return <div className="min-h-[320px] rounded-[var(--radius)] ring-1 ring-line skel" />;
-  const k = snap.kpi;
   return (
     <Card className="flex flex-col dotgrid">
       <CardHeader className="flex-row items-center justify-between space-y-0">
@@ -264,14 +134,13 @@ function CapitalBaseCard({ snap }: { snap: Snapshot | null }) {
             exact venue economics: LONGS pay p·ct cash upfront; SHORTS post (1−p)·ct margin · one deposit backs both bound-books
           </CardDescription>
         </div>
-        <Badge variant="accent"><Wallet className="size-3" /> ${k.deposits_tot.toLocaleString()}</Badge>
+        <Badge variant="outline">3 independent accounts</Badge>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-3.5 pt-1">
         {TIERS.map((t) => {
           const tr = snap.tiers[t];
           const an = tr.anatomy;
-          const util = CAPS[t] > 0 ? (tr.open / CAPS[t]) * 100 : 0;
-          const freePct = 100 * an.free / tr.deposit;
+                  const freePct = 100 * an.free / tr.deposit;
           const lonPct = 100 * an.long_cash / tr.deposit;
           const shorPct = 100 * an.short_margin / tr.deposit;
           return (
@@ -280,7 +149,7 @@ function CapitalBaseCard({ snap }: { snap: Snapshot | null }) {
                 <div className="flex items-center gap-2">
                   <span className="text-[12px] font-semibold heading">{t}</span>
                   <Badge variant="outline" className="px-1.5 py-0 text-[9.5px] num">${tr.deposit}</Badge>
-                  {util >= 99 && <Badge variant="warning" className="px-1.5 py-0 text-[9.5px]">CAP-PINNED</Badge>}
+                  {isCapPinned(tr, t) && <Badge variant="warning" className="px-1.5 py-0 text-[9.5px]">CAP-PINNED</Badge>}
                   <span className="hidden xl:inline-flex"><LadderChips rungs={snap.ladder?.[t]} /></span>
                 </div>
                 <div className="flex shrink-0 items-baseline gap-2">
@@ -302,7 +171,7 @@ function CapitalBaseCard({ snap }: { snap: Snapshot | null }) {
                   <div style={{ width: `${shorPct}%` }} className="h-full bg-warning/70 transition-all duration-700" />
                 </div>
                 <div className="absolute inset-0 grid grid-cols-[auto_1fr_auto] items-center px-1.5 text-[9px] num">
-                  <span className="text-background/90 font-medium">
+                  <span className={cn("font-medium", lonPct > 18 ? "text-background/90" : "text-accent")}>
                     L${an.long_cash.toFixed(2)}·{an.long_q.toFixed(1)}ct
                   </span>
                   <span className="truncate text-center text-fg-dim">
@@ -335,29 +204,6 @@ function CapitalBaseCard({ snap }: { snap: Snapshot | null }) {
             </div>
           );
         })}
-        <div className="mt-1 grid grid-cols-3 gap-2 border-t border-line pt-2.5">
-          {[
-            ["deposits", `$${k.deposits_tot}`],
-            ["committed", `$${k.lock_tot.toFixed(0)}`],
-            ["free", `$${(k.deposits_tot - k.lock_tot).toFixed(0)}`],
-          ].map(([l, v]) => (
-            <div key={l}>
-              <div className="text-sm font-semibold num">{v}</div>
-              <div className="text-[9.5px] uppercase tracking-wider text-fg-dim">{l}</div>
-            </div>
-          ))}
-        </div>
-        <div className="mt-auto flex flex-col gap-0.5 border-t border-line pt-2.5">
-          <div className="flex items-center gap-1.5 pb-1 text-[9.5px] uppercase tracking-wider text-fg-dim">
-            <Radio className="size-3" /> activity
-          </div>
-          {[...(snap.activity.slice(-4))].reverse().map((a, i) => (
-            <div key={i} className="cell text-[10.5px] text-fg-muted">
-              <span className="num text-fg-dim">{new Date(a.t * 1000).toISOString().slice(11, 19)}</span>{" "}
-              <b className="font-medium">{a.kind}</b> · {a.msg}
-            </div>
-          ))}
-        </div>
       </CardContent>
       <CardFooter>
         <span className="inline-flex items-center gap-1.5">
@@ -369,62 +215,29 @@ function CapitalBaseCard({ snap }: { snap: Snapshot | null }) {
   );
 }
 
-const InfoHint = () => (<span className="grid size-3.5 place-items-center rounded-full bg-raised ring-1 ring-line text-[8px] font-semibold text-fg-dim">i</span>);
 
-function EquityCard({ snap, win }: { snap: Snapshot | null; win: "1H" | "6H" | "ALL" }) {
-  const pts = sliceRing(snap?.rings.equity ?? [], win);
-  const last = pts.at(-1)?.v ?? 0;
-  const d = last - (pts[0]?.v ?? 0);
+function ActivityCard({ snap }: { snap: Snapshot | null }) {
   return (
-    <Card className="flex flex-col">
-      <CardHeader className="flex-row items-center justify-between space-y-0">
-        <div>
-          <CardTitle>Paper equity</CardTitle>
-          <CardDescription>SETTLE-realized cum$ (daily steps) + engine pulse lanes</CardDescription>
-        </div>
-        <AnimatedSegmented
-          size="xs"
-          value={win}
-          onChange={win as never}
-          options={[
-            { value: "1H", label: "1H" },
-            { value: "6H", label: "6H" },
-            { value: "ALL", label: "ALL" },
-          ]}
-        />
+    <Card className="flex flex-1 flex-col">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-1.5"><Radio className="size-3.5 text-accent" /> Activity</CardTitle>
+        <CardDescription>settle fetches · virtual-ladder trips · engine events</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col justify-between gap-2 pt-1">
-        {!snap || !pts.length ? (
-          <div className="grid h-[92px] place-items-center skel rounded-md ring-1 ring-line text-[10px] text-fg-dim">
-            awaiting first settled lots…
-          </div>
-        ) : (
-          <>
-            <div className="flex items-baseline gap-2">
-              <NumberTicker value={last} prefix="$" precision={2} plus className="text-xl" />
-              {pts.length > 1 && (
-                <span className={cn("num text-[11px]", d >= 0 ? "text-success" : "text-danger")}>
-                  {d >= 0 ? "+" : ""}{d.toFixed(2)} / {win}
-                </span>
-              )}
+      <CardContent className="flex-1 pt-0">
+        {snap ? (
+          <div className="flex h-full flex-col justify-between gap-4">
+            <ActivityFeed snap={snap} limit={6} />
+            <div className="grid grid-cols-2 gap-3">
+              {([["engine books/s", snap.books_ps, snap.rings.pulse_books, "info"], ["engine prints/min", snap.trades_pm, snap.rings.pulse_trades, "neutral"]] as const).map(([l, v, pts, t]) => (
+                <div key={l} className="flex flex-col gap-1">
+                  <div className="text-[9.5px] uppercase tracking-wider text-fg-dim">{l} <span className="num text-fg-muted">{v.toFixed(1)}</span></div>
+                  <MiniArea points={sliceRing(pts, "6H")} h={40} tone={t} />
+                </div>
+              ))}
             </div>
-            <MiniArea points={pts} h={44} tone={last >= 0 ? "accent" : "danger"} />
-          </>
-        )}
-        <div className="grid grid-cols-2 gap-2 border-t border-line pt-2">
-          <div className="flex flex-col gap-0.5">
-            <div className="text-[9px] uppercase tracking-wider text-fg-dim">
-              books/s <span className="num text-fg-muted">{snap?.books_ps?.toFixed(1) ?? "—"}</span>
-            </div>
-            <MiniArea points={sliceRing(snap?.rings.pulse_books ?? [], win)} h={22} tone="info" />
+            <NextUp snap={snap} />
           </div>
-          <div className="flex flex-col gap-0.5">
-            <div className="text-[9px] uppercase tracking-wider text-fg-dim">
-              prints/min <span className="num text-fg-muted">{snap?.trades_pm?.toFixed(1) ?? "—"}</span>
-            </div>
-            <MiniArea points={sliceRing(snap?.rings.pulse_trades ?? [], win)} h={22} tone="neutral" />
-          </div>
-        </div>
+        ) : <div className="h-24 skel rounded-md" />}
       </CardContent>
     </Card>
   );
@@ -434,9 +247,10 @@ function EquityCard({ snap, win }: { snap: Snapshot | null; win: "1H" | "6H" | "
 
 function WorkQueue({ snap }: { snap: Snapshot | null }) {
   const [tab, setTab] = React.useState<"POS" | "MARKETS" | "LOTS">("POS");
+  const [lotTier, setLotTier] = React.useState<TierId>("T600");
   const rows = snap?.positions ?? [];
   const mkts = snap?.markets ?? [];
-  const lots = (snap?.lots ?? []) as LotRow[];
+  const lots = (snap?.lots_t?.[lotTier] ?? []) as LotRow[];
   return (
     <Card>
       <CardHeader className="flex-row items-center justify-between space-y-0 gap-3">
@@ -446,12 +260,21 @@ function WorkQueue({ snap }: { snap: Snapshot | null }) {
           </CardTitle>
           <CardDescription>
             {tab === "POS"
-              ? `${rows.length} city-date events live · sorted by lock$ · PIN = a tier sits at its event ceiling`
+              ? `${rows.length} city-date events live · per account: SWEEP ct vs event ceiling + exact committed $ (both bands)`
               : tab === "MARKETS"
                 ? `${mkts.length} by print activity · Δmid vs ~5m ago`
-                : `${lots.length} strike markets holding open lots · L=cash-long S=short-margined · avg entry 0..1 · per band SWEEP|PROPT`}
+                : `${lotTier} only · ${lots.length} strike markets · L=cash-long S=short-margined · avg entry · per band SWEEP|PROPT`}
           </CardDescription>
         </div>
+        <div className="flex items-center gap-2">
+        {tab === "LOTS" && (
+          <AnimatedSegmented
+            size="xs"
+            value={lotTier}
+            onChange={setLotTier as never}
+            options={TIERS.map((t) => ({ value: t, label: t }))}
+          />
+        )}
         <AnimatedSegmented
           size="xs"
           value={tab}
@@ -462,6 +285,7 @@ function WorkQueue({ snap }: { snap: Snapshot | null }) {
             { value: "LOTS", label: <Layers3 className="size-3" /> },
           ]}
         />
+        </div>
       </CardHeader>
       <CardContent className="pt-0">
         {!snap ? (
@@ -478,8 +302,7 @@ function WorkQueue({ snap }: { snap: Snapshot | null }) {
                 <Th>T600</Th>
                 <Th>T1000</Th>
                 <Th>T2500</Th>
-                <Th className="text-right">Lock$</Th>
-                <Th className="text-right">WC$</Th>
+
                 <Th>State</Th>
               </Tr>
             </THead>
@@ -491,23 +314,22 @@ function WorkQueue({ snap }: { snap: Snapshot | null }) {
                     <div className="text-[9px] uppercase tracking-wide text-fg-dim">{r.city}</div>
                   </Td>
                   {TIERS.map((t) => (
-                    <Td key={t} className="w-[88px]">
+                    <Td key={t} className="w-[150px]">
                       <div className="flex items-center gap-1.5">
-                        <span className="num w-8 text-[11px]">{r.q[t].toFixed(0)}</span>
+                        <span className={cn("num w-8 text-[11px]", r.q[t] >= CONC[t] * 0.999 && "text-warning")}>{r.q[t].toFixed(0)}</span>
                         <div className="relative h-[4px] w-full max-w-[54px] overflow-hidden rounded-full bg-raised ring-1 ring-inset ring-line">
                           <div
-                            className="absolute inset-y-0 left-0 rounded-full bg-white/45"
+                            className={cn("absolute inset-y-0 left-0 rounded-full", r.q[t] >= CONC[t] * 0.999 ? "bg-warning" : "bg-white/45")}
                             style={{
-                              width: `${Math.min(100, r.q[t] / ({ T600: 10, T1000: 40, T2500: 80 }[t]) * 100)}%`,
+                              width: `${Math.min(100, (r.q[t] / CONC[t]) * 100)}%`,
                               transition: "width .6s cubic-bezier(.16,1,.3,1)",
                             }}
                           />
                         </div>
+                        <span className="num ml-auto text-[10.5px] font-semibold">${(r.lock_t?.[t] ?? 0).toFixed(2)}</span>
                       </div>
                     </Td>
                   ))}
-                  <Td className="text-right num font-semibold">${r.lock.toFixed(0)}</Td>
-                  <Td className="text-right num text-fg-muted">${(r.worst ?? 0).toFixed(0)}</Td>
                   <Td>
                     <Badge variant={r.pinned ? "warning" : "success"}>
                       {r.pinned ? "PIN" : "RUNNING"}
@@ -518,39 +340,7 @@ function WorkQueue({ snap }: { snap: Snapshot | null }) {
             </TBody>
           </Table>
         ) : tab === "LOTS" ? (
-          <Table>
-            <THead>
-              <Tr>
-                <Th>Strike market · Event</Th>
-                <Th>SWEEP&nbsp;L (avg)</Th>
-                <Th>SWEEP&nbsp;S (avg)</Th>
-                <Th>PROPT&nbsp;L (avg)</Th>
-                <Th>PROPT&nbsp;S (avg)</Th>
-                <Th className="text-right">Committed $</Th>
-                <Th className="text-right">Lots</Th>
-              </Tr>
-            </THead>
-            <TBody>
-              {lots.map((l) => (
-                <Tr key={l.tk}>
-                  <Td className="max-w-[220px]">
-                    <div className="num text-[11px]">{l.tk}</div>
-                    <div className="text-[9px] uppercase tracking-wide text-fg-dim">{l.ev}</div>
-                  </Td>
-                  {([["sqLq", "avgLq"], ["sqSq", "avgSq"], ["ptLq", "avgLq"], ["ptSq", "avgSq"]] as const).map(
-                    ([qk, ak], i) => (
-                      <Td key={qk} className={cn("num", i % 2 === 0 ? "" : "")}>
-                        <span className="font-semibold">{(l[qk] as number).toFixed(1)}</span>{" "}
-                        <span className="text-[9.5px] text-fg-dim">@{(100 * (l[ak] as number)).toFixed(1)}¢</span>
-                      </Td>
-                    ),
-                  )}
-                  <Td className="text-right num font-semibold">${l.lock.toFixed(2)}</Td>
-                  <Td className="text-right num text-fg-muted">{l.n}</Td>
-                </Tr>
-              ))}
-            </TBody>
-          </Table>
+          <LotsTable lots={lots} empty={`${lotTier} holds no open lots right now`} />
         ) : (
           <Table>
             <THead>
@@ -648,52 +438,62 @@ function BottomBar({ snap, age }: { snap: Snapshot | null; age: number }) {
     </div>
   );
 }
-const LAUNCH_T = 1795811516; // 2026-11-27 13:51:56 UTC (engine start)
 
 /* ---------- App composition ---------- */
 
+const VIEWS: View[] = ["OVERVIEW", ...TIERS];
+function viewFromHash(): View {
+  const h = window.location.hash.replace("#", "").toUpperCase();
+  return (VIEWS as string[]).includes(h) ? (h as View) : "OVERVIEW";
+}
+/** view lives in the URL hash so a tunnel link can deep-link straight to an account */
+function useHashView(): [View, (v: View) => void] {
+  const [view, setViewState] = React.useState<View>(viewFromHash);
+  React.useEffect(() => {
+    const on = () => setViewState(viewFromHash());
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
+  const setView = React.useCallback((v: View) => {
+    window.location.hash = v === "OVERVIEW" ? "" : v;
+    setViewState(v);
+    window.scrollTo({ top: 0 });
+  }, []);
+  return [view, setView];
+}
+
+function OverviewView({ snap, setView }: { snap: Snapshot | null; setView: (v: View) => void }) {
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 2xl:grid-cols-[1fr_1fr_1fr_0.85fr]">
+        <KpiBand snap={snap} setView={setView} />
+      </div>
+      <div className="grid grid-cols-1 gap-3 xl:grid-cols-3">
+        <div className="xl:col-span-2"><PerformanceCard snap={snap} /></div>
+        <ActivityCard snap={snap} />
+      </div>
+      <div className="grid grid-cols-1 gap-3 2xl:grid-cols-2">
+        <CapitalBaseCard snap={snap} />
+        <VarianceCalculator snap={snap} />
+      </div>
+      <WorkQueue snap={snap} />
+    </>
+  );
+}
+
 export default function App() {
   const { snap, age } = useSnapshot("/snapshot.json", 4000);
-  const [basis, setBasis] = React.useState<"SETTLE" | "MID">("SETTLE");
+  const [view, setView] = useHashView();
   return (
     <div className="min-h-screen">
-      <ContextBar snap={snap} age={age} />
-
-      {/* KPI band */}
-      <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-2 p-3 px-4 md:grid-cols-2 xl:grid-cols-4">
-        <KpiBand snap={snap} basis={basis} />
+      <Sidebar snap={snap} age={age} view={view} setView={setView} />
+      <div className="flex min-h-screen flex-col md:pl-[16.5rem]">
+        <ContextBar snap={snap} age={age} view={view} setView={setView} />
+        <main key={view} className="mx-auto flex w-full max-w-[2400px] flex-1 flex-col gap-3 p-4 lg:px-5">
+          {view === "OVERVIEW" ? <OverviewView snap={snap} setView={setView} /> : <AccountView snap={snap} tier={view} />}
+        </main>
+        <BottomBar snap={snap} age={age} />
       </div>
-
-      {/* narrative + charts band */}
-      <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-2 px-4 pb-3 lg:grid-cols-2">
-        <CapitalBaseCard snap={snap} />
-        <div className="flex flex-col gap-2">
-          <EquityCard snap={snap} win="1H" />
-          <div className="hidden xl:flex h-fit">
-            <div className="flex w-full items-center justify-between rounded-[var(--radius)] bg-surface px-4 py-2.5 ring-1 ring-line">
-              <span className="text-[11px] text-fg-muted">
-                P&L display basis — frozen verdict always uses SETTLE regardless
-              </span>
-              <AnimatedSegmented
-                size="xs"
-                value={basis}
-                onChange={setBasis as never}
-                options={[
-                  { value: "SETTLE", label: "SETTLE" },
-                  { value: "MID", label: "MID-NOW" },
-                ]}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* work queue band */}
-      <div className="mx-auto max-w-[1400px] px-4 pb-3">
-        <WorkQueue snap={snap} />
-      </div>
-
-      <BottomBar snap={snap} age={age} />
     </div>
   );
 }

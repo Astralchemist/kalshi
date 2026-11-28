@@ -24,9 +24,17 @@
   --color-fg-muted:   rgba(255 255 255 / 0.55);     /* text 172 */
   --color-fg-dim:     rgba(255 255 255 / 0.38);
 
-  /* ONE accent + functional sets (functional don't count as accents) */
+  /* ── BRAND ──────────────────────────────────────────────────────────
+     Single place to apply venue branding. Paste the official values from
+     kalshi.com/brandkit ("Darkmode Green" goes here for this dark theme);
+     accent-dim is the same colour at ~14% alpha. No logos/wordmarks are used. */
   --color-accent:      #17c964;
   --color-accent-dim:  rgba(23 201 100 / 0.14);
+
+  /* per-account series colours — kept clear of green/red/amber/blue semantics */
+  --color-t600:  #2dd4bf;
+  --color-t1000: #a78bfa;
+  --color-t2500: #f472b6;
   --color-success:     #17c964;
   --color-success-dim: rgba(23 201 100 / 0.12);
   --color-danger:      #ff5c5c;
@@ -48,7 +56,7 @@
   html { letter-spacing: -0.006em; }
   body {
     background:
-      radial-gradient(ellipse 120% 60% at 50% -20%, rgba(23 201 100, 0.035), transparent 60%),
+      radial-gradient(ellipse 120% 60% at 50% -20%, rgb(23 201 100 / 0.035), transparent 60%),
       var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
@@ -64,9 +72,9 @@
   .fade-in { animation: fade-in .5s var(--ease-out-expo) both; }
   @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } }
   @keyframes pulse-dot {
-    0% { box-shadow: 0 0 0 0 rgba(23 201 100, 0.5); }
-    70% { box-shadow: 0 0 0 6px rgba(23 201 100, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(23 201 100, 0); }
+    0% { box-shadow: 0 0 0 0 rgb(23 201 100 / 0.5); }
+    70% { box-shadow: 0 0 0 6px rgb(23 201 100 / 0); }
+    100% { box-shadow: 0 0 0 0 rgb(23 201 100 / 0); }
   }
   .pulse { animation: pulse-dot 2s ease-out infinite; }
 

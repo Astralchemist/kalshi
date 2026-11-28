@@ -24,12 +24,14 @@ export function NumberTicker({
   plus?: boolean;
 }) {
   const [display, setDisplay] = React.useState(0);
-  const prevRef = React.useRef(0);
+  // what is on screen right now — each new animation starts from here, so a value change that lands
+  // mid-animation (snapshot polls every 4s) never restarts from a stale number
+  const curRef = React.useRef(0);
 
   React.useEffect(() => {
-    const from = prevRef.current;
+    const from = curRef.current;
     const to = value;
-    if (from === to) { setDisplay(to); return; }
+    if (from === to || document.hidden) { curRef.current = to; setDisplay(to); return; }
     let raf = 0;
     let startTs = 0;
     const ease = (t: number) => {
@@ -41,11 +43,12 @@ export function NumberTicker({
       if (!startTs) startTs = ts;
       const t = (ts - startTs) / duration;
       if (t >= 1) {
+        curRef.current = to;
         setDisplay(to);
-        prevRef.current = to;
         return;
       }
-      setDisplay(from + (to - from) * ease(t));
+      curRef.current = from + (to - from) * ease(t);
+      setDisplay(curRef.current);
       raf = requestAnimationFrame(step);
     };
     const timer = setTimeout(() => { raf = requestAnimationFrame(step); }, delay);
