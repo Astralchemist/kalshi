@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# dashserv.py — LP1 dashboard snapshot generator (daemon behind deploy/kalshiP-dash.service).
-# Tails engine tapes in ~/kalshi/datap every ~5s, maintains in-memory incremental state,
+# dashserv.py — LP1 dashboard snapshot generator (daemon behind ops/kalshiP-dash.service).
+# Tails engine tapes in ~/kalshi/data/lp1 every ~5s, maintains in-memory incremental state,
 # writes ATOMIC dashboard/public/snapshot.json for the frontend.
 # Read-only vs engine data. On restart: open ledgers rebuilt from fills.jsonl (last 36h);
 # settled-realized P&L counts are preserved via recomputing all fills older-than-now against evALL.
@@ -9,10 +9,10 @@
 #   lock$/lot  = max(ep, 1-ep) * q          (venue posts max loss = our worst case)
 #   short YES @yp (taker bought yes) : pnl = (yp - W) * q     where W∈{1,0} payout
 #   long  YES @cost yp (taker bought no): pnl = (W - yp) * q
-#   realized_settle uses ONLY resolved results from datap/evALL.jsonl. Nothing intraday is guessed.
-import json, os, sys, time, collections, datetime as dt
+#   realized_settle uses ONLY resolved results from data/lp1/evALL.jsonl. Nothing intraday is guessed.
+import json, os, re, sys, time, collections, datetime as dt
 
-D       = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/kalshi/datap")
+D       = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/kalshi/data/lp1")
 OUT     = sys.argv[2] if len(sys.argv) > 2 else os.path.join(
             os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dashboard", "public", "snapshot.json")
 OUT2    = OUT.replace("/public/", "/dist/")        # served copy for built preview
@@ -152,6 +152,98 @@ def ladder_state():
         out[t]=st
     return out
 
+# ---------------------------------------------------------------------------
+# Engine coverage / outage accounting (telemetry only; verdict unaffected).
+# A "gap" is any stretch > GAP_S with no book snapshot. For each gap we estimate
+# what the engine would have filled had it been up, using the hour-of-day fill
+# rate observed while it WAS up (fills per covered-second per UTC clock-hour).
+# ---------------------------------------------------------------------------
+GAP_S = 600.0
+_TS_RE = re.compile(rb'"ts":\s*([0-9.]+)')
+def _scan_book_ts(path):
+    """yield book timestamps cheaply (no full json parse)."""
+    with open(path, "rb") as fh:
+        for ln in fh:
+            m = _TS_RE.search(ln, 0, 40)
+            if m:
+                try: yield float(m.group(1))
+                except ValueError: pass
+def _covered_intervals(path):
+    iv=[]; a=None; prev=None
+    for ts in _scan_book_ts(path):
+        if prev is None: a=ts
+        elif ts-prev>GAP_S:
+            iv.append((a,prev)); a=ts
+        prev=ts
+    if a is not None and prev is not None: iv.append((a,prev))
+    return iv
+def _hour_profile(intervals):
+    """fills/contracts per covered-second for each UTC clock-hour, from non-MISS fills inside covered intervals."""
+    cov=[0.0]*24
+    for a,b in intervals:
+        t=a
+        while t<b:
+            h=int((t%86400)//3600); nxt=min(b,(t//3600+1)*3600)
+            cov[h]+=nxt-t; t=nxt
+    nf=[0.0]*24; nq=[0.0]*24
+    ivs=sorted(intervals); j=0
+    for l in open(f"{D}/fills.jsonl"):
+        try: f=json.loads(l)
+        except Exception: continue
+        if f.get("model")=="MISS": continue
+        ts=f["ts"]
+        while j<len(ivs) and ivs[j][1]<ts: j+=1
+        if j>=len(ivs) or ts<ivs[j][0]: continue   # fill outside covered time (shouldn't happen)
+        h=int((ts%86400)//3600); nf[h]+=1; nq[h]+=float(f["q"])
+    rf=[(nf[h]/cov[h]) if cov[h]>3600 else 0.0 for h in range(24)]
+    rq=[(nq[h]/cov[h]) if cov[h]>3600 else 0.0 for h in range(24)]
+    return rf,rq,sum(cov)
+def _expect(a,b,rf,rq):
+    ef=eq=0.0; t=a
+    while t<b:
+        h=int((t%86400)//3600); nxt=min(b,(t//3600+1)*3600)
+        ef+=rf[h]*(nxt-t); eq+=rq[h]*(nxt-t); t=nxt
+    return ef,eq
+COV={"iv":[], "rf":[0.0]*24, "rq":[0.0]*24, "gaps":[], "open":None, "last_ts":None, "built":0.0}
+def _build_coverage():
+    t0=time.time()
+    iv=_covered_intervals(f"{D}/books.jsonl")
+    if not iv: return
+    rf,rq,covs=_hour_profile(iv)
+    gaps=[]
+    for (a0,b0),(a1,b1) in zip(iv,iv[1:]):
+        ef,eq=_expect(b0,a1,rf,rq)
+        gaps.append(dict(a=round(b0,1),b=round(a1,1),dur_s=round(a1-b0,1),exp_fills=round(ef),exp_ct=round(eq),open=False))
+    COV.update(iv=iv,rf=rf,rq=rq,gaps=gaps,last_ts=iv[-1][1],built=time.time(),cov_s=covs)
+    log(f"coverage: {len(iv)} covered intervals, {len(gaps)} gaps >{GAP_S:.0f}s, profile from {covs/3600:.1f}h up-time ({time.time()-t0:.1f}s)")
+def _coverage_tick(T0,new_book_ts):
+    """live gap tracking: open a gap when books go quiet; close + estimate when they resume."""
+    if new_book_ts:
+        if COV["open"] is not None:
+            a=COV["open"]; b=min(new_book_ts); ef,eq=_expect(a,b,COV["rf"],COV["rq"])
+            COV["gaps"].append(dict(a=round(a,1),b=round(b,1),dur_s=round(b-a,1),exp_fills=round(ef),exp_ct=round(eq),open=False))
+            COV["open"]=None
+            ACT.append(dict(t=T0,kind="ENGINE",msg=f"books resumed after {(b-a)/3600:.1f}h gap — ≈{ef:,.0f} fills / {eq:,.0f} ct not observed"))
+        COV["last_ts"]=max(new_book_ts)
+    elif COV["open"] is None and COV["last_ts"] is not None and T0-COV["last_ts"]>GAP_S:
+        COV["open"]=COV["last_ts"]
+        ACT.append(dict(t=T0,kind="ENGINE",msg=f"no books for {(T0-COV['last_ts'])/60:.0f} min — engine gap opened"))
+def coverage_out(T0):
+    gaps=list(COV["gaps"])
+    if COV["open"] is not None:
+        a=COV["open"]; ef,eq=_expect(a,T0,COV["rf"],COV["rq"])
+        gaps.append(dict(a=round(a,1),b=round(T0,1),dur_s=round(T0-a,1),exp_fills=round(ef),exp_ct=round(eq),open=True))
+    since=COV["iv"][0][0] if COV["iv"] else T0
+    down=sum(g["dur_s"] for g in gaps); span=max(1.0,T0-since)
+    return dict(since=round(since,1),span_s=round(span,1),down_s=round(down,1),
+                uptime_pct=round(100.0*(1-down/span),2),
+                gaps=gaps[-20:],n_gaps=len(gaps),
+                lost_fills=round(sum(g["exp_fills"] for g in gaps)),
+                lost_ct=round(sum(g["exp_ct"] for g in gaps)),
+                profile_h=round(COV.get("cov_s",0)/3600,1),
+                rate_fph=[round(r*3600,1) for r in COV["rf"]],
+                basis=f"gap = no book snapshot for >{GAP_S:.0f}s; estimate = observed hour-of-day fill rate while up × gap seconds (non-MISS fills)")
+
 cutoff=time.time()-36*3600
 for l in open(f"{D}/fills.jsonl"):
     try: f=json.loads(l)
@@ -170,6 +262,7 @@ for l in open(f"{D}/fills.jsonl"):
         OPEN[(f["tier"],f["model"])].append(f)
 
 books=Tape(f"{D}/books.jsonl"); trades=Tape(f"{D}/trades.jsonl")
+_build_coverage()
 decs=Tape(f"{D}/decisions.jsonl"); fills=Tape(f"{D}/fills.jsonl")
 BKBUF={}; BKBUF_S=20*60
 DECW=[]; TRW=[]
@@ -205,9 +298,10 @@ while True:
                         msg=f"+{len(EVQ)-PREV_EVQ[0]} settled markets fetched → realizing lots into P&L books"))
     PREV_EVQ[0]=len(EVQ)
 
-    nb=0
+    nb=0; _nbts=[]
     for b in books.read_new():
-        BKBUF.setdefault(b["tk"],[]).append((b["ts"],b["bb"],b["ba"],b.get("bsz"),b.get("asz"))); nb+=1
+        BKBUF.setdefault(b["tk"],[]).append((b["ts"],b["bb"],b["ba"],b.get("bsz"),b.get("asz"))); nb+=1; _nbts.append(b["ts"])
+    _coverage_tick(T0,_nbts)
     cutT=T0-BKBUF_S
     for tk,v in list(BKBUF.items()):
         v[:] = [r for r in v if r[0]>=cutT]
@@ -443,7 +537,8 @@ while True:
               rings_t={t:{k:[{"t":x,"v":v} for x,v in buf.buf] for k,buf in RT[t].items()} for t in TIERS},
               ladder=ladder,day_realized=day_real,
               rings={k:[{"t":t,"v":v} for t,v in buf.buf] for k,buf in R.items()},
-              activity=list(ACT)[-8:])
+              activity=list(ACT)[-8:],
+              coverage=coverage_out(T0))
     tmp=OUT+".tmp"
     with open(tmp,"w") as fh: json.dump(snap,fh,separators=(",",":"))
     os.replace(tmp,OUT)
