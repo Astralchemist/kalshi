@@ -3,7 +3,7 @@
 @import "@fontsource-variable/jetbrains-mono";
 
 /* ============================================================
-   LP1 Live Paper Desk — design tokens
+   LP2 Cross-Fast Desk — design tokens (carried from LP1 desk)
    Temperament: trading / numbers (OpenSea-style TRUE-NEUTRAL dark ramp,
    mono numerals) per credible-ui. One saturated accent (live-green).
    Neutrals are a strictly coherent value ramp with detail carried by
@@ -35,6 +35,7 @@
   --color-t600:  #2dd4bf;
   --color-t1000: #a78bfa;
   --color-t2500: #f472b6;
+  --color-t100:  #d6b98c;
   --color-success:     #17c964;
   --color-success-dim: rgba(23 201 100 / 0.12);
   --color-danger:      #ff5c5c;
@@ -77,6 +78,10 @@
     100% { box-shadow: 0 0 0 0 rgb(23 201 100 / 0); }
   }
   .pulse { animation: pulse-dot 2s ease-out infinite; }
+  /* mobile flow curves: dashes travel from the total down into each account */
+  .flow-dash { animation: flow-dash 1.4s linear infinite; }
+  @keyframes flow-dash { to { stroke-dashoffset: -20; } }
+  @media (prefers-reduced-motion: reduce) { .flow-dash, .pulse { animation: none; } }
 
   /* reui-style skeleton shimmer for empty/loading bands */
   .skel {
