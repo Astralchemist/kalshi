@@ -15,8 +15,8 @@ import {
   totalPnl,
   type Win,
 } from "@/components/shared";
-import type { Point, Snapshot, TierId } from "@/lib/types";
-import { Calculator, LineChart } from "lucide-react";
+import type { Coverage, Point, Snapshot, TierId } from "@/lib/types";
+import { Calculator, LineChart, Radio } from "lucide-react";
 
 const money = (v: number, p = 2) => `${v < 0 ? "−" : v > 0 ? "+" : ""}$${Math.abs(v).toFixed(p)}`;
 const pctS = (v: number, p = 2) => `${v < 0 ? "−" : v > 0 ? "+" : ""}${Math.abs(v).toFixed(p)}%`;
@@ -314,6 +314,152 @@ export function VarianceCalculator({ snap }: { snap: Snapshot | null }) {
       </CardContent>
       <CardFooter>
         normal approximation · events treated as independent clusters · P(DD ≥ dep) is the long-run bound e^(−2·edge·D / kσ²)
+      </CardFooter>
+    </Card>
+  );
+}
+
+
+/* ------------------------------------------------------------------ */
+/*  Engine coverage — gaps in the tape and what they cost             */
+/* ------------------------------------------------------------------ */
+
+const utc = (s: number) => new Date(s * 1000).toISOString().slice(5, 16).replace("T", " ");
+const dur = (s: number) => (s >= 86400 ? `${(s / 86400).toFixed(1)}d` : s >= 3600 ? `${(s / 3600).toFixed(1)}h` : `${Math.round(s / 60)}m`);
+const kfmt = (n: number) => (Math.abs(n) >= 10000 ? `${(n / 1000).toFixed(1)}k` : Math.round(n).toLocaleString());
+
+function Stat({ label, value, sub, tone }: { label: string; value: React.ReactNode; sub?: string; tone?: string }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5 rounded-md bg-raised/50 px-3 py-2 ring-1 ring-line">
+      <span className="text-[9.5px] uppercase tracking-wider text-fg-dim">{label}</span>
+      <span className={cn("num text-lg font-semibold leading-none heading", tone)}>{value}</span>
+      {sub && <span className="truncate text-[10px] text-fg-dim">{sub}</span>}
+    </div>
+  );
+}
+
+/** one bar from launch to now; red segments are gaps, the open one pulses */
+function CoverageStrip({ cov, now }: { cov: Coverage; now: number }) {
+  const span = Math.max(1, now - cov.since);
+  const X = (t: number) => `${(100 * Math.min(1, Math.max(0, (t - cov.since) / span))).toFixed(3)}%`;
+  const W = (a: number, b: number) => `${Math.max(0.15, (100 * (b - a)) / span).toFixed(3)}%`;
+  const ticks: number[] = [];
+  for (let d = Math.ceil(cov.since / 86400) * 86400; d < now; d += 86400) ticks.push(d);
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="relative h-4 overflow-hidden rounded-sm bg-success/25 ring-1 ring-line">
+        {cov.gaps.map((g, i) => (
+          <Tooltip key={i}>
+            <TooltipTrigger asChild>
+              <div
+                className={cn("absolute inset-y-0 cursor-help bg-danger", g.open && "animate-pulse")}
+                style={{ left: X(g.a), width: W(g.a, g.b) }}
+              />
+            </TooltipTrigger>
+            <TooltipContent>
+              {utc(g.a)} → {g.open ? "now" : utc(g.b)} UTC · {dur(g.dur_s)} · ≈{kfmt(g.exp_fills)} fills / {kfmt(g.exp_ct)} ct unobserved
+            </TooltipContent>
+          </Tooltip>
+        ))}
+        {ticks.map((t) => (
+          <div key={t} className="absolute inset-y-0 w-px bg-surface/70" style={{ left: X(t) }} />
+        ))}
+      </div>
+      <div className="flex justify-between text-[9px] num text-fg-dim">
+        <span>{utc(cov.since)} launch</span>
+        <span>UTC day ticks</span>
+        <span>now</span>
+      </div>
+    </div>
+  );
+}
+
+export function CoverageCard({ snap }: { snap: Snapshot | null }) {
+  const cov = snap?.coverage;
+  if (!snap || !cov) return null;
+  const open = cov.gaps.find((g) => g.open);
+  const peak = Math.max(1, ...cov.rate_fph);
+  return (
+    <Card className="flex flex-col">
+      <CardHeader className="flex-row flex-wrap items-start justify-between gap-2 space-y-0">
+        <div>
+          <CardTitle className="flex items-center gap-1.5"><Radio className="size-3.5 text-accent" /> Engine coverage</CardTitle>
+          <CardDescription>
+            where the tape has holes and what the study did not get to observe because of them
+          </CardDescription>
+        </div>
+        {open ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-danger-dim px-2 py-0.5 text-[10.5px] font-medium text-danger ring-1 ring-danger/30">
+            <span className="size-1.5 animate-pulse rounded-full bg-danger" /> engine down {dur(open.dur_s)}
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-success-dim px-2 py-0.5 text-[10.5px] font-medium text-success ring-1 ring-success/30">
+            <span className="size-1.5 rounded-full bg-success" /> recording
+          </span>
+        )}
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3 pt-1">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <Stat label="uptime since launch" value={`${cov.uptime_pct.toFixed(1)}%`} sub={`${dur(cov.down_s)} down of ${dur(cov.span_s)}`} tone={cov.uptime_pct < 95 ? "text-warning" : "text-success"} />
+          <Stat label="gaps" value={cov.n_gaps} sub={`longer than 10 min`} />
+          <Stat label="fills unobserved" value={`≈${kfmt(cov.lost_fills)}`} sub="SWEEP + PROPT, est." tone={cov.lost_fills > 0 ? "text-danger" : undefined} />
+          <Stat label="contracts unobserved" value={`≈${kfmt(cov.lost_ct)}`} sub="Σ quantity, est." tone={cov.lost_ct > 0 ? "text-danger" : undefined} />
+        </div>
+
+        <CoverageStrip cov={cov} now={snap.t} />
+
+        {cov.gaps.length > 0 && (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[480px] text-[11px]">
+              <thead>
+                <tr className="text-left text-[9.5px] uppercase tracking-wider text-fg-dim">
+                  <th className="py-1 font-medium">Gap (UTC)</th>
+                  <th className="py-1 text-right font-medium">Length</th>
+                  <th className="py-1 text-right font-medium">Fills est.</th>
+                  <th className="py-1 text-right font-medium">Contracts est.</th>
+                  <th className="py-1 text-right font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody className="num">
+                {[...cov.gaps].reverse().map((g, i) => (
+                  <tr key={i} className="border-t border-line">
+                    <td className="py-1.5">{utc(g.a)} → {g.open ? "now" : utc(g.b)}</td>
+                    <td className="py-1.5 text-right">{dur(g.dur_s)}</td>
+                    <td className="py-1.5 text-right text-danger">−{Math.round(g.exp_fills).toLocaleString()}</td>
+                    <td className="py-1.5 text-right text-danger">−{Math.round(g.exp_ct).toLocaleString()}</td>
+                    <td className="py-1.5 text-right">
+                      {g.open
+                        ? <span className="text-danger">down</span>
+                        : <span className="text-fg-muted">recovered</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* hour-of-day fill profile the estimate is built from */}
+        <div className="flex flex-col gap-1 rounded-md bg-raised/50 p-3 ring-1 ring-line">
+          <div className="flex justify-between text-[9.5px] uppercase tracking-wider text-fg-dim">
+            <span>expected fills per hour by UTC clock-hour</span>
+            <span className="num normal-case tracking-normal">from {cov.profile_h.toFixed(0)}h of up-time</span>
+          </div>
+          <div className="grid h-10 grid-cols-24 items-end gap-px">
+            {cov.rate_fph.map((r, h) => (
+              <Tooltip key={h}>
+                <TooltipTrigger asChild>
+                  <div className="cursor-help rounded-t-[1px] bg-accent/60 hover:bg-accent" style={{ height: `${Math.max(3, (100 * r) / peak)}%` }} />
+                </TooltipTrigger>
+                <TooltipContent>{String(h).padStart(2, "0")}:00 UTC · {Math.round(r).toLocaleString()} fills/h</TooltipContent>
+              </Tooltip>
+            ))}
+          </div>
+          <div className="flex justify-between text-[9px] num text-fg-dim"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
+        </div>
+      </CardContent>
+      <CardFooter>
+        {cov.basis} · paper only: nothing was lost in money, these are observations the verdict will not have
       </CardFooter>
     </Card>
   );
