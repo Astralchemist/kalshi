@@ -1,9 +1,9 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { StateDot } from "@/components/ui/badge";
-import { TIERS, DEP, CAPS, ACCT_COLOR, ProofTimeline, totalPnl, isCapPinned } from "@/components/shared";
-import type { Snapshot, TierId } from "@/lib/types";
-import { Activity, LayoutGrid } from "lucide-react";
+import { TIERS, type Snapshot, type TierId } from "@/lib/types";
+import { TIER_COLOR, usd, cents, tone, windowClock, tierStatuses } from "@/components/lp2";
+import { Zap, LayoutGrid } from "lucide-react";
 
 export type View = "OVERVIEW" | TierId;
 
@@ -11,57 +11,31 @@ const Section = ({ children }: { children: React.ReactNode }) => (
   <div className="px-2.5 pb-1 pt-3 text-[9px] font-semibold uppercase tracking-[0.14em] text-fg-dim">{children}</div>
 );
 
-function NavItem({
-  active,
-  onClick,
-  children,
-  accent,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-  accent?: string;
-}) {
+function NavItem({ active, onClick, children, accent }: { active: boolean; onClick: () => void; children: React.ReactNode; accent?: string }) {
   return (
     <button
       onClick={onClick}
-      className={cn(
-        "group relative flex w-full flex-col gap-1.5 rounded-lg px-2.5 py-2 text-left transition-colors",
-        active ? "bg-hover ring-1 ring-line-2" : "hover:bg-raised",
-      )}
+      className={cn("group relative flex w-full flex-col gap-1.5 rounded-lg px-2.5 py-2 text-left transition-colors", active ? "bg-hover ring-1 ring-line-2" : "hover:bg-raised")}
     >
-      <span
-        aria-hidden
-        className={cn("absolute inset-y-2 left-0 w-[3px] rounded-r-full transition-opacity", active ? "opacity-100" : "opacity-0")}
-        style={{ background: accent ?? "var(--color-accent)" }}
-      />
+      <span aria-hidden className={cn("absolute inset-y-2 left-0 w-[3px] rounded-r-full transition-opacity", active ? "opacity-100" : "opacity-0")} style={{ background: accent ?? "var(--color-accent)" }} />
       {children}
     </button>
   );
 }
 
-export function Sidebar({
-  snap,
-  age,
-  view,
-  setView,
-}: {
-  snap: Snapshot | null;
-  age: number;
-  view: View;
-  setView: (v: View) => void;
-}) {
+export function Sidebar({ snap, age, view, setView }: { snap: Snapshot | null; age: number; view: View; setView: (v: View) => void }) {
   const live = age <= 15;
+  const tot = snap ? TIERS.reduce((a, t) => a + snap.tiers[t].arms.CROSS30.net, 0) : null;
+  const wc = snap ? windowClock(snap) : null;
   return (
     <aside className="fixed inset-y-2 left-2 z-50 hidden w-60 flex-col overflow-hidden rounded-2xl bg-surface shadow-[0_8px_30px_rgb(0_0_0/0.35)] ring-1 ring-line md:flex">
-      {/* brand */}
       <div className="flex items-center gap-2.5 border-b border-line px-3.5 py-3.5">
         <span className="grid size-8 place-items-center rounded-xl bg-accent-dim ring-1 ring-accent/30">
-          <Activity className="size-4 text-accent" />
+          <Zap className="size-4 text-accent" />
         </span>
         <div className="min-w-0">
-          <div className="text-[13px] font-semibold heading leading-tight">LP1 Paper Desk</div>
-          <div className="text-[9.5px] text-fg-dim">weather markets · zero real money</div>
+          <div className="text-[13px] font-semibold heading leading-tight">{snap?.study ?? "LP3"} Desk</div>
+          <div className="text-[9.5px] text-fg-dim">{snap?.mode ?? "wedge"} · zero real money</div>
         </div>
       </div>
 
@@ -71,82 +45,63 @@ export function Sidebar({
           <span className="flex items-center gap-2">
             <LayoutGrid className="size-3.5 text-fg-muted" />
             <span className="flex-1 text-[12px] font-medium">Overview</span>
-            {snap && (
-              <span className={cn("num text-[10px]", TIERS.reduce((a, t) => a + totalPnl(snap.tiers[t]), 0) >= 0 ? "text-success" : "text-danger")}>
-                {(() => {
-                  const v = TIERS.reduce((a, t) => a + totalPnl(snap.tiers[t]), 0);
-                  return `${v >= 0 ? "+" : "−"}$${Math.abs(v).toFixed(2)}`;
-                })()}
-              </span>
-            )}
+            <span className={cn("num text-[10px]", tone(tot))}>{usd(tot)}</span>
           </span>
+          <span className="text-[9.5px] text-fg-dim">all tiers · 30s arm net of fees</span>
         </NavItem>
 
         <Section>Accounts</Section>
-        <div className="flex flex-col gap-0.5">
-          {TIERS.map((t) => {
-            const tr = snap?.tiers?.[t];
-            const committed = tr?.anatomy?.committed ?? 0;
-            const util = (100 * committed) / DEP[t];
-            const tot = tr ? totalPnl(tr) : 0;
-            const today = tr ? (tr.day_ct?.SWEEP ?? 0) + (tr.day_ct?.PROPT ?? 0) : 0;
-            const pinned = tr ? isCapPinned(tr, t) : false;
-            return (
-              <NavItem key={t} active={view === t} onClick={() => setView(t)} accent={ACCT_COLOR[t]}>
-                <span className="flex items-center gap-2">
-                  <span className="size-2.5 shrink-0 rounded-full ring-2 ring-surface" style={{ background: ACCT_COLOR[t] }} />
-                  <span className="flex-1 text-[12px] font-medium">
-                    {t}
-                    <span className="num pl-1.5 text-[9.5px] font-normal text-fg-dim">${DEP[t].toLocaleString()}</span>
-                  </span>
-                  <span
-                    className={cn(
-                      "num rounded-md px-1.5 py-0.5 text-[9.5px] ring-1",
-                      tot > 0 ? "bg-success-dim text-success ring-success/20"
-                        : tot < 0 ? "bg-danger-dim text-danger ring-danger/20"
-                        : "bg-raised text-fg-dim ring-line",
-                    )}
-                  >
-                    {tot >= 0 ? "+" : "−"}${Math.abs(tot).toFixed(2)}
-                  </span>
+        {TIERS.map((t) => {
+          const ts = snap?.tiers[t];
+          const a = ts?.arms.CROSS30;
+          const st = snap ? tierStatuses(snap, t) : null;
+          const bad = st ? Object.values(st).filter((x) => x === "AT-RISK" || x === "FAIL").length : 0;
+          return (
+            <NavItem key={t} active={view === t} onClick={() => setView(t)} accent={TIER_COLOR[t]}>
+              <span className="flex items-center gap-2">
+                <span className="size-2 rounded-full" style={{ background: TIER_COLOR[t] }} />
+                <span className="flex-1 text-[12px] font-medium">{t}</span>
+                <span className={cn("num text-[10px]", tone(a?.net))}>{usd(a?.net)}</span>
+              </span>
+              <span className="flex items-center justify-between text-[9.5px] text-fg-dim">
+                <span className="num">${ts?.deposit ?? "—"} · cap {ts?.cap_tot ?? "—"}ct</span>
+                <span className={cn("num", tone(a?.exp_c))}>{cents(a?.exp_c)}/ct</span>
+              </span>
+              {st && (
+                <span className="flex gap-0.5">
+                  {Object.entries(st).map(([k, v]) => (
+                    <span
+                      key={k}
+                      title={`${k}: ${v}`}
+                      className={cn(
+                        "h-1 flex-1 rounded-full",
+                        v === "PASS" || v === "ON-TRACK" ? "bg-success/60" : v === "ACCRUING" ? "bg-white/15" : v === "AT-RISK" ? "bg-warning/70" : "bg-danger/70",
+                      )}
+                    />
+                  ))}
                 </span>
-                <span className="relative h-1 w-full overflow-hidden rounded-full bg-raised">
-                  <span
-                    className="absolute inset-y-0 left-0 rounded-full"
-                    style={{ width: `${Math.min(100, util)}%`, background: ACCT_COLOR[t], transition: "width .6s cubic-bezier(.16,1,.3,1)" }}
-                  />
-                </span>
-                <span className="num flex justify-between text-[9.5px] text-fg-dim">
-                  <span>${committed.toFixed(0)} · {util.toFixed(1)}%</span>
-                  <span className={pinned ? "text-warning" : ""}>
-                    {pinned ? "CAP-PINNED" : `${today.toFixed(0)}ct today / ${CAPS[t]}cap`}
-                  </span>
-                </span>
-              </NavItem>
-            );
-          })}
-        </div>
-
-        <Section>Proof timeline</Section>
-        <div className="mx-0.5 rounded-xl bg-raised/60 p-3 ring-1 ring-line">
-          {snap ? <ProofTimeline now={snap.t} /> : <div className="h-24 skel rounded-md" />}
-        </div>
+              )}
+              {bad > 0 && <span className="text-[9px] text-warning">{bad} criterion{bad > 1 ? "a" : ""} at risk</span>}
+            </NavItem>
+          );
+        })}
       </div>
 
-      {/* engine footer */}
-      <div className="border-t border-line bg-raised/40 px-3.5 py-3">
+      <div className="flex flex-col gap-2 border-t border-line px-3.5 py-3 text-[10px] text-fg-muted">
+        {wc && (
+          <div className="flex flex-col gap-1">
+            <div className="flex justify-between">
+              <span>window A · day <span className="num">{wc.day}</span>/7</span>
+              <span className="num">{wc.leftH.toFixed(0)}h left</span>
+            </div>
+            <div className="h-1 rounded-full bg-raised">
+              <div className="h-full rounded-full bg-accent/70" style={{ width: `${wc.frac * 100}%` }} />
+            </div>
+          </div>
+        )}
         <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 text-[10.5px] text-fg-muted">
-            <StateDot tone={live ? "live" : "err"} />
-            engine {live ? "live" : "stale"}
-          </span>
-          <span className="num text-[9.5px] text-fg-dim">{live ? `${age}s` : `${age}s ago`}</span>
-        </div>
-        <div className="num mt-1.5 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[9.5px] text-fg-dim">
-          <span>books/s <b className="text-foreground">{snap?.books_ps.toFixed(1) ?? "—"}</b></span>
-          <span>prints/m <b className="text-foreground">{snap?.trades_pm.toFixed(1) ?? "—"}</b></span>
-          <span>cyc <b className="text-foreground">{snap?.cyc.toLocaleString() ?? "—"}</b></span>
-          <span>err <b className={cn(snap?.err ? "text-danger" : "text-foreground")}>{snap?.err ?? "—"}</b></span>
+          <StateDot tone={!live ? "err" : snap?.engine.killed ? "warn" : "live"} label={!live ? "snapshot stale" : snap?.engine.killed ? "kill-switch on" : "engine live"} />
+          <span className="num">{age}s</span>
         </div>
       </div>
     </aside>
