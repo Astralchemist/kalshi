@@ -1,0 +1,18 @@
+=== KALSHI CLOSURE EVIDENCE (FINAL) 2026-12-06 19:08:03.107554+00:00 ===
+tape data/lp2 CROSS30 n= 9335
+
+[A] UNFILTERED gate, cross-exit, adverse slippage:
+  slip 0c: n=9331 net=+0.312c/ct
+  slip 1c: n=9331 net=-0.688c/ct
+  slip 2c: n=9331 net=-1.687c/ct
+  slip 3c: n=9331 net=-2.684c/ct
+  gross=+1.560c/ct fee=1.248c/ct net=+0.312c/ct -> edge barely exceeds fee
+
+[B] BEST cohort = far-touch entries (bought ask as long / sold bid as short) on wide books, MID exit (no cross):
+  slip 0c: n=565 net=+1.798c/ct
+  slip 1c: n=565 net=+0.801c/ct
+  slip 2c: n=565 net=-0.194c/ct
+  volume: 783ct over 22.6h -> 5829ct/7d (P1 floor 8000) -> UNDERPOWERED
+
+[C] VERDICT: best realistic net ~+0.8c/ct at 1c slip, -0.2c/ct at 2c slip, on a cohort too thin to reach the P1 floor.
+    Even the best case sits BELOW the +0.35c P1 gate at any realistic friction. No capital-commit-grade path found.
