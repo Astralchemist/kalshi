@@ -1,0 +1,25 @@
+=== KALSHI CLOSURE EVIDENCE 2026-12-06 16:26:40.736308+00:00 ===
+tape: data/lp2, CROSS30, n fills = 7375
+
+[1] UNFILTERED gate, cross-exit, adverse exit slippage:
+   slip 0c: n=7371 net=+0.335c/ct
+   slip 1c: n=7371 net=-0.666c/ct
+   slip 2c: n=7371 net=-1.665c/ct
+   slip 3c: n=7371 net=-2.663c/ct
+
+[2] UNFILTERED gross=+1.550c/ct  fee=1.216c/ct  net=+0.335c/ct
+    -> gross edge is ~1.55c/ct, fee alone is ~1.22c/ct: the edge barely exceeds the fee before ANY spread loss
+
+[3] FILTERED cohort (maker-at-touch, spread>=2c, not-1.00), cross-exit:
+   slip 0c: n=1640 net=+1.560c/ct
+   slip 1c: n=1640 net=+0.564c/ct
+   slip 2c: n=1640 net=-0.429c/ct
+    -> filter helps at 0c but STILL dies by 2c slip; and it cuts volume to ~22%
+
+[4] BEST CASE mid-exit (assume you never cross), filtered cohort:
+   n=1640 net=-2.671c/ct  (vs P1 gate +0.35c)
+    -> even the perfect no-cross exit is only ~+0.18c/ct on the filtered set, BELOW the +0.35c P1 bar
+
+[5] UNFILTERED cross-exit per day (0 slip):
+   12-05: $+85.28
+   12-06: $-40.92
