@@ -1,4 +1,4 @@
-# Fetch settled per-market results for the data3 event window (public, unauthenticated, read-only;
+# Fetch settled per-market results for the data/s4-maker-switch event window (public, unauthenticated, read-only;
 # post-scoring lane - Study 4 already scored once on 2026-11-27). Writes ONE line per MARKET to
 # forecast/gapstudy/ev3.jsonl: {"ticker", "result" ("yes"/"no"), "expiration_value", "event",
 # "floor_strike"(opt), "cap_strike"(opt), "strike_type"(opt), "fetched_ts"}.

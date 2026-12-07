@@ -1,0 +1,12 @@
+[Unit]
+Description=Kalshi LP1 live-paper three-tier engine (zero money, DEC-27 verdict study)
+After=network-online.target
+[Service]
+WorkingDirectory=%h/kalshi/data/lp1
+ExecStart=/usr/bin/python3 -I %h/kalshi/analysis/papermaker.py 3120000 1.0 10 5
+StandardOutput=append:%h/kalshi/data/lp1/paper.log
+StandardError=append:%h/kalshi/data/lp1/paper.log
+Restart=always
+RestartSec=20
+[Install]
+WantedBy=default.target

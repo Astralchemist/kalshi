@@ -3,7 +3,7 @@ Description=Kalshi orderflow recorder (books + trades)
 After=network-online.target
 [Service]
 WorkingDirectory=%h/kalshi/data
-ExecStart=/usr/bin/python3 %h/kalshi/01-recorders/rec3.py 86400 1.0 10 5
+ExecStart=/usr/bin/python3 %h/kalshi/recorders/rec3.py 86400 1.0 10 5
 StandardOutput=append:%h/kalshi/data/rec3.log
 StandardError=append:%h/kalshi/data/rec3.log
 Restart=on-failure

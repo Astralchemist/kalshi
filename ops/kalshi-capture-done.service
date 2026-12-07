@@ -2,4 +2,4 @@
 Description=Flag Kalshi 7d capture finished (ready to score)
 [Service]
 Type=oneshot
-ExecStart=/home/bob/kalshi/deploy/capture_done.sh
+ExecStart=/home/bob/kalshi/ops/capture_done.sh

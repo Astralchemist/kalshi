@@ -1,0 +1,12 @@
+[Unit]
+Description=Kalshi LP2 dashboard snapshot generator (dashserv_v2 daemon, data/lp2 Window A)
+After=network.target
+[Service]
+WorkingDirectory=%h/kalshi
+ExecStart=/usr/bin/python3 -I %h/kalshi/tools/dashserv_v2.py %h/kalshi/data/lp2
+StandardOutput=append:%h/kalshi/data/lp2/dash.log
+StandardError=append:%h/kalshi/data/lp2/dash.log
+Restart=always
+RestartSec=10
+[Install]
+WantedBy=default.target
