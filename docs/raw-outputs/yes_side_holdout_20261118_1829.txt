@@ -1,4 +1,4 @@
-=== PRE-REGISTERED EVAL yes_side | 2026-11-18 18:29 UTC | data=data2
+=== PRE-REGISTERED EVAL yes_side | 2026-11-18 18:29 UTC | data=data/s2-yes-side
 books=5,668,587 trades=124,692 scored=47,806 markets=158 span=168.00h events=34
 HOLDOUT window: trades with ts >= 2026-11-10 06:09:53 UTC (T0 + 4d); P2 blocks from HOLD
 

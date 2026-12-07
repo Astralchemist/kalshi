@@ -1,11 +1,11 @@
-# PHASE-A PAPER-QUOTE REPLAY (2026-11-27). Post-scoring DISCOVERY on data3 (Study 4 scored once
-# on 2026-11-27, run 27; data3 embargoes lifted per CAPTURE_DATA3.md). NOT EVIDENCE for any new
+# PHASE-A PAPER-QUOTE REPLAY (2026-11-27). Post-scoring DISCOVERY on data/s4-maker-switch (Study 4 scored once
+# on 2026-11-27, run 27; data/s4-maker-switch embargoes lifted per CAPTURE_DATA3.md). NOT EVIDENCE for any new
 # claim: every mechanism explored here (fill model, exit policy, latency) is exploratory until
 # a fresh pre-registration + fresh capture validates it.
 #
 # Purpose: convert Study 4's CONFIRMED mark-to-mid result (+0.995c [+0.788,+1.181]) into a
 # REALIZED-STYLE P&L projection with explicit uncertainty bands, replaying the frozen rule's
-# quoting schedule against data3's real books/trades with mechanisms mark-to-mid ignored:
+# quoting schedule against data/s4-maker-switch's real books/trades with mechanisms mark-to-mid ignored:
 #
 #  Fill models (labeled, not believed; truth lies between them, measurable ONLY live):
 #   SWEEP : on an ON-print we are filled min(print_ct*SHARE, room) at the print price.
@@ -26,7 +26,7 @@
 import json, bisect, collections, datetime as dt, os, sys, time, heapq, math
 import numpy as np
 
-D       = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/kalshi/data3")
+D       = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/kalshi/data/s4-maker-switch")
 EVPATH  = os.path.expanduser("~/kalshi/forecast/gapstudy/ev3.jsonl")
 SHARES  = [float(x) for x in os.environ.get("SHARES", "0.05 0.10 0.25").split()]
 CAPS    = [int(x)   for x in os.environ.get("CAPS", "100 400").split()]
@@ -37,7 +37,7 @@ rng = np.random.default_rng(SEED)
 
 print(f"=== PHASE-A paper-quote replay | {dt.datetime.now(dt.timezone.utc):%Y-%m-%d %H:%M UTC} ===")
 print(f"data={D} shares={SHARES} caps={CAPS} per-event-concurrency={CONC_EV} deltas={DELTAS}")
-print("DISCOVERY ONLY on scored data3. Mechanisms exploratory until re-preregistered.\n")
+print("DISCOVERY ONLY on scored data/s4-maker-switch. Mechanisms exploratory until re-preregistered.\n")
 
 def pt(s):
     s = s.replace('Z','').split('+')[0]

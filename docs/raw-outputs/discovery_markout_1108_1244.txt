@@ -1,5 +1,5 @@
-  print(f"DISCOVERY data2: {dt.datetime.utcfromtimestamp(T0):%m-%d %H:%M} -> {dt.datetime.utcfromtimestamp(min(CUT, max(r['ts'] for r in recs))):%m-%d %H:%M} UTC, scored trades {len(recs)}")
-DISCOVERY data2: 11-06 06:09 -> 11-08 12:43 UTC, scored trades 28636
+  print(f"DISCOVERY data/s2-yes-side: {dt.datetime.utcfromtimestamp(T0):%m-%d %H:%M} -> {dt.datetime.utcfromtimestamp(min(CUT, max(r['ts'] for r in recs))):%m-%d %H:%M} UTC, scored trades {len(recs)}")
+DISCOVERY data/s2-yes-side: 11-06 06:09 -> 11-08 12:43 UTC, scored trades 28636
 
 -- markout 30s (positive = maker loses; breakeven 0.50c)
   all                                n= 28615 events= 25 mean= 0.236c  95%[-0.033, 0.611]  unclear

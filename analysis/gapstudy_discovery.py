@@ -5,7 +5,7 @@
 #    the same public feed family obs.py records live from aviationweather.gov/NWS).
 # This respects CAPTURE_DATA3.md explicitly: "observations alone, and observations compared with
 # Kalshi's settled values (expiration_value)" are allowed at ANY time before Study 4 is scored.
-# Nothing joins observations to trades or prices. data3 market/trade files are NOT read here.
+# Nothing joins observations to trades or prices. data/s4-maker-switch market/trade files are NOT read here.
 #
 # Question being quantified BEFORE ever spending another preregistration:
 #   How big and how common is the PRELIMINARY-vs-FINAL information gap a public-observation trader
@@ -14,7 +14,7 @@
 #   ...plus the boundary-flip structure (does the settled integer bucket differ from what the
 #   best-public-running-impression implied?), because THAT is what ladder prices would react to.
 #
-# Outputs: console report (save verbatim to 04-raw-outputs/), one row per (city, date, checkpoint)
+# Outputs: console report (save verbatim to docs/raw-outputs/), one row per (city, date, checkpoint)
 # in forecast/gapstudy/dayrows.jsonl (cached alongside METAR pulls). Everything is DISCOVERY-only;
 # nothing here justifies trading decisions without a fresh pre-registration + fresh capture.
 import json, os, sys, time, glob, collections, datetime as dt, urllib.request, csv, bisect

@@ -26,7 +26,7 @@ Markets", so even Tier-3 taker rebates stay at the flat 50% level here (net ≈ 
 mid); (2) the exchange itself warns that PRELIMINARY readings differ from FINAL settlement values
 — the exact mechanism Study 4 hypothesizes ("chasing takers react to live station observations")
 is formally acknowledged as a caution item, and Study 5 observation-vs-settled-value work is
-observing precisely this gap (`data3/obs_*.jsonl` vs `expiration_value`).
+observing precisely this gap (`data/s4-maker-switch/obs_*.jsonl` vs `expiration_value`).
 
 ## B. Series object — live REST response, `GET /trade-api/v2/series/KXHIGHNY`
 **Retrieved 2026-11-20 ~12:36 UTC.** Verbatim:

@@ -1,7 +1,7 @@
-# EXPLORATORY feature extraction for the polynomial-expansion pass on data3 (Study 4 is scored; discovery lane only).
-# Exactly the PRE=1 book convention of 07-prereg/prereg_eval_s4.py: features from the last book strictly BEFORE
+# EXPLORATORY feature extraction for the polynomial-expansion pass on data/s4-maker-switch (Study 4 is scored; discovery lane only).
+# Exactly the PRE=1 book convention of studies/04-maker-switch/prereg_eval_s4.py: features from the last book strictly BEFORE
 # the trade, within 30s; target from the book at +300s, within 30s. Writes one CSV row per usable trade.
-#   python3 02-analysis/poly_features.py ~/kalshi/data3 data3/_poly_trades.csv
+#   python3 analysis/poly_features.py ~/kalshi/data/s4-maker-switch data/s4-maker-switch/_poly_trades.csv
 import bisect, collections, csv, datetime as dt, json, sys
 
 D = sys.argv[1]

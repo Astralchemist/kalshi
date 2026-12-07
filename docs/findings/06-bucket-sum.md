@@ -1,6 +1,6 @@
 # Bucket-sum consistency (2026-11-08, discovery window only)
 
-Script: `02-analysis/bucket_sum.py`. Data: data2/xsec.jsonl, 11-06 06:09 -> 11-08 13:14 UTC, 59,382 snapshots of
+Script: `analysis/bucket_sum.py`. Data: data/s2-yes-side/xsec.jsonl, 11-06 06:09 -> 11-08 13:14 UTC, 59,382 snapshots of
 21 city-date events (6 buckets each, all complete). A full set of buckets pays exactly $1.
 
 - Sum of mids: median 1.020 (a ~2c overround, as expected from the spread).

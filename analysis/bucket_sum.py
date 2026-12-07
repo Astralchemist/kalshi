@@ -7,7 +7,7 @@ Taker fee per contract = 0.07 * p * (1 - p) (Kalshi general schedule; real fee r
 so small orders pay more: the "net" here is optimistic). Depth is not in xsec, so tradable size is unknown.
 """
 import json, collections, datetime as dt, statistics as st
-D = "/home/bob/kalshi/data2"
+D = "/home/bob/kalshi/data/s2-yes-side"
 FEE = lambda p: 0.07 * p * (1 - p)
 
 T0 = None

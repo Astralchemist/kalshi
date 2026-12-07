@@ -1,5 +1,5 @@
 === EXPLORATORY exp_economics replay | 2026-11-20 12:27 UTC ===
-data=/home/bob/kalshi/data2 cost_a=0.07 H=300s split=T0+4.0d seed=20261120
+data=/home/bob/kalshi/data/s2-yes-side cost_a=0.07 H=300s split=T0+4.0d seed=20261120
 shares=[0.1, 0.33, 1.0] caps=[200, 1000] NB=2000 | POST-HOC on spent data -> NOT EVIDENCE
 
 books: 5,668,587 rows, 158 tickers, span 168.0h (23s)

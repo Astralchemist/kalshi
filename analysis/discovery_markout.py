@@ -1,8 +1,8 @@
-"""DISCOVERY-window markouts for data2 (ts < T0 + 4 days only; the holdout is never read past the cut).
-Same measurement as 06-prereg/prereg_eval.py. Positive markout = maker adversely selected. Breakeven 0.50c."""
+"""DISCOVERY-window markouts for data/s2-yes-side (ts < T0 + 4 days only; the holdout is never read past the cut).
+Same measurement as studies/02-yes-side/prereg_eval.py. Positive markout = maker adversely selected. Breakeven 0.50c."""
 import json, bisect, statistics as st, collections, datetime as dt, sys
 import numpy as np
-D = "/home/bob/kalshi/data2"; SEED = 20261106; NB = 5000; BE = 0.50
+D = "/home/bob/kalshi/data/s2-yes-side"; SEED = 20261106; NB = 5000; BE = 0.50
 def pt(s):
     s = s.replace('Z', '')
     for f in ('%Y-%m-%dT%H:%M:%S.%f', '%Y-%m-%dT%H:%M:%S'):
@@ -51,7 +51,7 @@ def row(name, rs, h=300):
     lo, hi, ne = ci(rs, h); m = st.mean(r[h] for r in rs)
     print(f"  {name:34} n={len(rs):6d} events={ne:3d} mean={m:6.3f}c  95%[{lo:6.3f},{hi:6.3f}]  {'< BE' if hi < BE else ('> BE' if lo > BE else 'unclear')}")
 bk = lambda r: "<0.10" if r["m0"] < .1 else "0.10-0.35" if r["m0"] < .35 else "0.35-0.65" if r["m0"] < .65 else "0.65-0.90" if r["m0"] < .9 else ">0.90"
-print(f"DISCOVERY data2: {dt.datetime.utcfromtimestamp(T0):%m-%d %H:%M} -> {dt.datetime.utcfromtimestamp(min(CUT, max(r['ts'] for r in recs))):%m-%d %H:%M} UTC, scored trades {len(recs)}")
+print(f"DISCOVERY data/s2-yes-side: {dt.datetime.utcfromtimestamp(T0):%m-%d %H:%M} -> {dt.datetime.utcfromtimestamp(min(CUT, max(r['ts'] for r in recs))):%m-%d %H:%M} UTC, scored trades {len(recs)}")
 for h in (30, 120, 300):
     print(f"\n-- markout {h}s (positive = maker loses; breakeven 0.50c)")
     row("all", S(None, h), h); row("YES-takers", S("yes", h), h); row("NO-takers", S("no", h), h)

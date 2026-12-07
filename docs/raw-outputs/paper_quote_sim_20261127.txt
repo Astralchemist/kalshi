@@ -1,6 +1,6 @@
 === PHASE-A paper-quote replay | 2026-11-27 13:38 UTC ===
-data=/home/bob/kalshi/data3 shares=[0.05, 0.1, 0.25] caps=[100, 400] per-event-concurrency=40 deltas=[0.0, 1.0, 5.0]
-DISCOVERY ONLY on scored data3. Mechanisms exploratory until re-preregistered.
+data=/home/bob/kalshi/data/s4-maker-switch shares=[0.05, 0.1, 0.25] caps=[100, 400] per-event-concurrency=40 deltas=[0.0, 1.0, 5.0]
+DISCOVERY ONLY on scored data/s4-maker-switch. Mechanisms exploratory until re-preregistered.
 
 books loaded: 5,477,159 rows (27s)
 trades usable: 63,382

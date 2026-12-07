@@ -10,9 +10,9 @@
 #   BOTH lanes so HOLD-vs-STOP deltas isolate exactly the triggered-cohort swap.
 import json, os, sys, time, collections, datetime as dt, math
 
-D   = os.environ.get("DATA", os.path.expanduser("~/kalshi/datap"))
+D   = os.environ.get("DATA", os.path.expanduser("~/kalshi/data/lp1"))
 OUT = os.environ.get("OUT",
-      f"{os.path.dirname(os.path.dirname(os.path.abspath(__file__)))}/04-raw-outputs/"
+      f"{os.path.dirname(os.path.dirname(os.path.abspath(__file__)))}/docs/raw-outputs/"
       f"shadow_exit_lab_{dt.datetime.now(dt.timezone.utc):%Y%m%d_%H%M}.txt")
 ALPHAS = [float(x) for x in os.environ.get("ALPHAS", "0.05 0.10 0.175 0.25 0.40").split()]
 MIN_H  = float(os.environ.get("MIN_H", "3"))

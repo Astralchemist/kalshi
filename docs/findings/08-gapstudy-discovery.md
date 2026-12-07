@@ -1,7 +1,7 @@
 # Finding 8 — Study 5 discovery lane: the preliminary-vs-final gap, measured
 ## What a public-observation trader could have known, and when — before any new preregistration
 
-**Date:** 2026-11-20 · **Run:** #25 (`02-analysis/gapstudy_discovery.py` → `04-raw-outputs/gapstudy_20261120.txt`,
+**Date:** 2026-11-20 · **Run:** #25 (`analysis/gapstudy_discovery.py` → `docs/raw-outputs/gapstudy_20261120.txt`,
 per-day-per-checkpoint rows in `forecast/gapstudy/dayrows.jsonl`, regenerable) · **Status: DISCOVERY ONLY.**
 
 What this is and is not:
@@ -11,7 +11,7 @@ What this is and is not:
   impression of the day's high RM(h), i.e. `G_h = E − RM(h)` — and where the whole-degree surprises live.
 - **It is NOT evidence for any trading rule.** Per `CAPTURE_DATA3.md`, this lane is legal pre-scoring
   work *precisely because* it compares observations with settled values only; it never touches prices
-  or trades (data3 market/trade files were not read). Any rule born here needs its own pre-registration
+  or trades (data/s4-maker-switch market/trade files were not read). Any rule born here needs its own pre-registration
   on fresh data before anyone believes it.
 - Data provenance: settled values come from the already-collected, hash-frozen-in-git Study-3 candle
   archive (`forecast/candles/*.json`, run 12: each event's markets carry a single consistent numeric
@@ -49,7 +49,7 @@ common, it is the SINGLE MOST PROBABLE outcome across the whole archive.
 (Run forensics note: these two dates are also the regression anchors that exposed and verified
 the fix for an initial window-sign bug in this very script — see execution honesty note below.)
 
-## Headline results (full tables in `04-raw-outputs/gapstudy_20261120.txt`; fixed-window rerun)
+## Headline results (full tables in `docs/raw-outputs/gapstudy_20261120.txt`; fixed-window rerun)
 
 **Execution honesty note:** the first pipeline execution had a sign error in the UTC↔local-standard
 day-window cut (windows ran 19:00Z→19:00Z instead of 05:00Z→05:00Z). It was caught the same hour by
@@ -103,7 +103,7 @@ A naive observation-trader believing "the afternoon METAR max IS the day's high"
 near-two-point distribution `{RM+k, k∈{0,1,2}}` with city-dependent weights that STABILIZE hours
 before close — with an extraordinarily skewed left tail (negative outcomes ≈ never): risk-asymmetry
 structure, not point prediction, is what live trading must harvest. Whether market prices already
-price this two-point structure efficiently is exactly what data3-join work may test — but ONLY
+price this two-point structure efficiently is exactly what data/s4-maker-switch-join work may test — but ONLY
 after run 21 ends and Study 4 scores once (11-27), per `CAPTURE_DATA3.md`.
 
 Per-city h=22 differences worth respecting in future designs: Chicago/KMDW converges hardest
@@ -121,8 +121,8 @@ ATL) retain longer right tails (afternoon-warmup fronts).
    information than a strict top-of-hour cut. Any prereg'd rule using live obs must define its own
    information cutoff timestamps explicitly.
 3. **The gap alone proves nothing about profit.** Turning this structure into money requires showing
-   *market prices* under-react to these SAME public observations (join forbidden on data3 until
-   Study 4 scores; then data3 becomes Study-5 DISCOVERY; then fresh prereg + fresh capture for any
+   *market prices* under-react to these SAME public observations (join forbidden on data/s4-maker-switch until
+   Study 4 scores; then data/s4-maker-switch becomes Study-5 DISCOVERY; then fresh prereg + fresh capture for any
    claim). Nothing here reopens runs 15/16; do not tune them against these results.
 4. 338 candle files were skipped as EV-empty (old December-2025 vintage); sample sizes above use
    the 2,648-event clean subset only.
@@ -137,7 +137,7 @@ ATL) retain longer right tails (afternoon-warmup fronts).
    symmetrically to a fundamentally asymmetric residual-distribution, that's where mispricing would
    hide — but verify via preregistered rules on fresh data, sized to detect effects of scale visible
    in run-17/run-23 economics (cents-per-contract level), NOT big imagined wins.
-3. Pick hour cutoffs where information has frozen but retail flow hasn't (data3 will show that join);
+3. Pick hour cutoffs where information has frozen but retail flow hasn't (data/s4-maker-switch will show that join);
    candidate band from today's tables: h_local ≈ 14–17 (late enough for stabilization, early enough
    that ~6-8h of quote-time remains before 23:59 close; NY/MIA/LAX best frozen-by-h≈15-16 profile).
 4. Use obs.py's dual public feeds (METAR 60s + NWS 300s) to measure sub-hourly wedge contributions:
@@ -149,7 +149,7 @@ ATL) retain longer right tails (afternoon-warmup fronts).
 ## Reproduction
 
 ```bash
-python3 -I 02-analysis/gapstudy_discovery.py            # cached METAR under forecast/gapstudy/
+python3 -I analysis/gapstudy_discovery.py            # cached METAR under forecast/gapstudy/
 # add --refetch to re-pull IEM station history; outputs appended nothing; rerun is idempotent
 ```
 

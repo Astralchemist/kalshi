@@ -22,4 +22,4 @@ Writes `xsec.jsonl`. Captured 106 snapshots over 84.4 min at 30s spacing.
 
 ## Before rerunning
 Change the output paths — these wrote into the session scratchpad, which is why
-the original data is gone. See `../05-reference/postmortem.md`.
+the original data is gone. See `../docs/reference/postmortem.md`.

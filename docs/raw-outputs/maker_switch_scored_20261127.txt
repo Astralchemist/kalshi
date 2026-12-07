@@ -1,4 +1,4 @@
-=== Study 4 maker switch | data=/home/bob/kalshi/data3 | SCORING RUN | 2026-11-27 13:26 UTC
+=== Study 4 maker switch | data=/home/bob/kalshi/data/s4-maker-switch | SCORING RUN | 2026-11-27 13:26 UTC
 T0=2026-11-20 12:26:39 UTC  trades scored=60,832  events=58  ON=28,336 (47%)  OFF=32,496
 P1 ON-trades maker P&L 300s: n=28336 events=57 mean=+0.995c cluster95=[+0.788,+1.181]  need n>=5000, events>=30, lo>0 -> PASS
 P2 switch adds value, mean(ON)-mean(OFF): +0.616c cluster95=[+0.122,+1.134]  need lo>0 -> PASS

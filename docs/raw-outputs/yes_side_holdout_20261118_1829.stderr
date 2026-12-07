@@ -1,4 +1,4 @@
-	Command being timed: "python3 06-prereg/prereg_eval_holdout.py data2"
+	Command being timed: "python3 studies/02-yes-side/prereg_eval_holdout.py data/s2-yes-side"
 	User time (seconds): 46.36
 	System time (seconds): 5.11
 	Percent of CPU this job got: 99%

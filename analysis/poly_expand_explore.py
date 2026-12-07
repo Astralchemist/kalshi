@@ -1,9 +1,9 @@
-# EXPLORATORY, NOT EVIDENCE: polynomial-expansion pass over data3 (Study 4 was scored on 2026-11-27; discovery lane).
+# EXPLORATORY, NOT EVIDENCE: polynomial-expansion pass over data/s4-maker-switch (Study 4 was scored on 2026-11-27; discovery lane).
 # Question: do degree-2/3 feature expansions rank maker P&L 300s better out-of-time than a linear main-effects model?
 # Leakage control: features = last book strictly BEFORE the trade (30s tolerance); target = mid at +300s (30s tol).
 # Validation: leave-one-day-out over the 7 capture days; alpha tuned only on the 6 training days via grouped inner CV.
 # Selection metrics are ranked WITHIN each held-out day (top/bottom decile, top/bottom 1%).
-#   python3 02-analysis/poly_expand_explore.py ~/kalshi/data3
+#   python3 analysis/poly_expand_explore.py ~/kalshi/data/s4-maker-switch
 import collections, datetime as dt, json, sys
 import numpy as np, pandas as pd
 from scipy import sparse, stats
@@ -12,7 +12,7 @@ from sklearn.metrics import roc_auc_score, r2_score, mean_absolute_error
 from sklearn.model_selection import GroupKFold
 from sklearn.preprocessing import OneHotEncoder, PolynomialFeatures, StandardScaler
 
-D = sys.argv[1] if len(sys.argv) > 1 else "data3"
+D = sys.argv[1] if len(sys.argv) > 1 else "data/s4-maker-switch"
 FEAT = f"{D}/_poly_trades.csv"
 ALPHAS = [3, 10, 30, 100, 300, 1000]
 NB = 4000
@@ -100,7 +100,7 @@ def clus_diff(ma, mb):
     return sa.sum() / na.sum() - sb.sum() / nb.sum(), np.percentile(d, 2.5), np.percentile(d, 97.5)
 
 print(f"=== EXPLORATORY polynomial expansion | data={D} | {dt.datetime.now(dt.timezone.utc):%Y-%m-%d %H:%M UTC}")
-print(f"NOT EVIDENCE (post-scoring discovery on spent data3). target=maker P&L 300s c/contract; ranked within held-out day.")
+print(f"NOT EVIDENCE (post-scoring discovery on spent data/s4-maker-switch). target=maker P&L 300s c/contract; ranked within held-out day.")
 print(f"n={N:,} trades, {len(set(EV))} events, {len(set(day))} days\n")
 
 results = {}; preds = {}; metas = {}

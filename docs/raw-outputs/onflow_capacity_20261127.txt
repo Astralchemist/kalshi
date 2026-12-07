@@ -1,4 +1,4 @@
-=== ON-flow capacity | 2026-11-27 13:32 UTC | data3 post-scoring discovery (run 28) ===
+=== ON-flow capacity | 2026-11-27 13:32 UTC | data/s4-maker-switch post-scoring discovery (run 28) ===
 DISCOVERY ONLY. Momentum-gate subset of the frozen Study-4 rule (no thin-side depth term):
 gives an UPPER-BOUND census of the qualifying contract pond the confirmed edge trades on.
 

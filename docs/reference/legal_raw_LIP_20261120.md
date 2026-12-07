@@ -3,7 +3,7 @@
 **Retrieved:** 2026-11-20 via direct fetch of
 https://help.kalshi.com/en/articles/13823851-liquidity-incentive-program
 (article body reproduced verbatim below; structure/headings preserved as rendered by Intercom).
-This file completes work-item 2 of runs #22–24/#25 (see `03-findings/07-legitimacy-and-feasibility-study.md`
+This file completes work-item 2 of runs #22–24/#25 (see `docs/findings/07-legitimacy-and-feasibility-study.md`
 §7 rec. 4). Program is scheduled to END January 1, 2027.
 
 ---

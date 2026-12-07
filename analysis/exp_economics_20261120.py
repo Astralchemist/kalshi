@@ -4,7 +4,7 @@
 # by replaying REAL recorded trades/books as the fill opportunity stream.
 #
 # Method (deliberately close to confluence_explore.py run 17, so numbers stay comparable):
-#   - Join each data2 trade to the last book strictly BEFORE it (pre-trade, no look-ahead) -> rule gating,
+#   - Join each data/s2-yes-side trade to the last book strictly BEFORE it (pre-trade, no look-ahead) -> rule gating,
 #     and to the first book within +30s AFTER ts+300 -> the 300s markout exit (same convention as
 #     PREREGISTERED_yes_side.md / confluence_explore.py: pnl=(yp-mid300)*100c for YES-taker fills,
 #     (mid300-yp)*100c for NO-taker fills; + = maker wins).
@@ -24,7 +24,7 @@ import json, bisect, collections, datetime as dt, os, sys, time, heapq, csv
 from statistics import NormalDist
 import numpy as np
 
-D      = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/kalshi/data2")
+D      = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/kalshi/data/s2-yes-side")
 COST_A = float(os.environ.get("COST_A", "0.07"))     # Kalshi fee coefficient, $/contract max at p=.5
 H      = int(os.environ.get("H", "300"))            # flatten horizon seconds (matches all studies)
 T0F    = float(os.environ.get("T0F", "4"))          # DISC/HOLD split at T0+4d (same as run 16)

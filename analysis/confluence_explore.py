@@ -1,4 +1,4 @@
-# EXPLORATORY (not pre-registered). Confluence scan on data2 after the holdout was scored (run 16, REJECTED).
+# EXPLORATORY (not pre-registered). Confluence scan on data/s2-yes-side after the holdout was scored (run 16, REJECTED).
 # Nothing here is evidence: the holdout is spent. Any cell that looks good needs a new prereg + fresh capture.
 # Metric: maker P&L at 300s per contract, cents, gross of fees = what the resting side earned vs mid 300s later.
 #   taker bought YES at yp -> maker sold YES: (yp - mid300)*100 ; taker bought NO -> maker bought YES at yp: (mid300 - yp)*100
@@ -6,7 +6,7 @@
 # with an event-cluster bootstrap CI on the pooled 7 days. "Repeats" = both halves same sign, n>=200 each, pooled CI excludes 0.
 import json, bisect, collections, datetime as dt, itertools, os, sys
 import numpy as np
-D=sys.argv[1] if len(sys.argv)>1 else os.path.expanduser("~/kalshi/data2")
+D=sys.argv[1] if len(sys.argv)>1 else os.path.expanduser("~/kalshi/data/s2-yes-side")
 rng=np.random.default_rng(7); NB=2000; H=300
 def pt(s):
     s=s.replace('Z','')
