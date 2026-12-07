@@ -1,0 +1,12 @@
+[Unit]
+Description=Kalshi LP3 settlement-station observation recorder (METAR + NWS), 15 days
+After=network-online.target
+[Service]
+WorkingDirectory=%h/kalshi/data/lp3
+ExecStart=/usr/bin/python3 %h/kalshi/recorders/obs.py 1296000 60 300
+StandardOutput=append:%h/kalshi/data/lp3/obs.log
+StandardError=append:%h/kalshi/data/lp3/obs.log
+Restart=on-failure
+RestartSec=30
+[Install]
+WantedBy=default.target
