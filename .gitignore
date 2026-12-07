@@ -1,25 +1,34 @@
 # bulky or live data: described in DATA_MANIFEST.tsv, regenerate with tools/validate_data.py
+# all tapes live under data/; keep only the small, hand-kept s1 artifacts tracked
 /data/*
-!/data/final/
-!/data/checkpoints/
-!/data/leaks_history.jsonl
-!/data/rec3.log
-!/data/xsec.log
-/data2/
-/data3/
+!/data/s1-orderflow/
+/data/s1-orderflow/*
+!/data/s1-orderflow/final/
+!/data/s1-orderflow/checkpoints/
+!/data/s1-orderflow/leaks_history.jsonl
+!/data/s1-orderflow/rec3.log
+!/data/s1-orderflow/xsec.log
+# forecast data (regenerable)
 /forecast/candles/
 /forecast/fcst/
 /forecast/cli/
 /forecast/events.jsonl
-# regenerable from run 17: EXPORT=viz/data PRE=1 python3 02-analysis/confluence_explore.py
+# regenerable from run 17: EXPORT=viz/data PRE=1 python3 analysis/confluence_explore.py
 /viz/data/trades.csv
-# regenerable from run 25: python3 -I 02-analysis/gapstudy_discovery.py
+# regenerable from run 25: python3 -I analysis/gapstudy_discovery.py
 /forecast/gapstudy/
 *.log
 __pycache__/
 *.pyc
 
 # live-paper engine artifacts (run 32-33+); regenerable via raw tapes + frozen code replay
-/datap/
 /dashboard/node_modules/
-/dashboard/public/snapshot.json
+/dashboard/public/snapshot*.json
+/dashboard/dist/snapshot*.json
+# legacy compat symlinks (old top-level data names)
+/data2
+/data3
+/data4
+/data5
+/datap
+/datap2
