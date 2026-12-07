@@ -1,10 +1,10 @@
 # 7-day capture: discovery / holdout split (frozen before any data)
 
-Frozen 2026-11-06 06:09 UTC, before ~/kalshi/data2 had any rows.
+Frozen 2026-11-06 06:09 UTC, before ~/kalshi/data/s2-yes-side had any rows.
 
-- Data: ~/kalshi/data2, recorded by the frozen recorders 01-recorders/rec3.py and xsec.py
+- Data: ~/kalshi/data/s2-yes-side, recorded by the frozen recorders recorders/rec3.py and xsec.py
   (hashes in capture7d.sha256) with "rec3.py 604800 1.0 10 5" and "xsec.py 604800 30".
-- T0 = the first book timestamp in data2/books.jsonl.
+- T0 = the first book timestamp in data/s2-yes-side/books.jsonl.
 - DISCOVERY = trades with ts in [T0, T0 + 4 x 86400). Free to explore.
 - HOLDOUT = trades with ts in [T0 + 4 x 86400, end]. SEALED.
   - Nothing may compute markout or any outcome on the holdout until a rule is

@@ -1,11 +1,11 @@
 # PRE-REGISTERED: Study 4, maker quoting switch
 
-Status: **FROZEN 2026-11-20 12:26 UTC**, before `data3/books.jsonl` existed. This file, `prereg_eval_s4.py` and `CAPTURE_DATA3.md` are hashed in
-`07-prereg/prereg.sha256`. Do not edit any of them. If a criterion fails, the rule is rejected. Do not tune it and do not
+Status: **FROZEN 2026-11-20 12:26 UTC**, before `data/s4-maker-switch/books.jsonl` existed. This file, `prereg_eval_s4.py` and `CAPTURE_DATA3.md` are hashed in
+`studies/04-maker-switch/prereg.sha256`. Do not edit any of them. If a criterion fails, the rule is rejected. Do not tune it and do not
 re-run it with changed thresholds.
 
 ## Where the hypothesis came from (already-seen data, NOT evidence)
-- `02-analysis/confluence_explore.py` with `PRE=1` on data2 (run 17, exploratory, after the Study 2 holdout was spent).
+- `analysis/confluence_explore.py` with `PRE=1` on data/s2-yes-side (run 17, exploratory, after the Study 2 holdout was spent).
   Of 1,382 cells, the clearest single-factor signals were taker momentum and book imbalance:
   - fading +0.73¢ [0.48, 1.01] and chasing −0.55¢ [−1.21, 0.08]
   - taker hits thick side +0.69¢ [0.51, 0.85] and hits thin side −0.29¢ [−0.68, 0.05]
@@ -22,8 +22,8 @@ positive 300s maker P&L. Concretely, a trade is **ON** (the maker would have bee
 Trades with no book 60s earlier count as not chasing.
 
 ## Data (fresh, unseen)
-`~/kalshi/data3`, recorded by the hash-checked recorders with unchanged parameters, per `CAPTURE_DATA3.md`. All of
-data3 is test data. Nothing computes markout or maker P&L on data3 until the capture ends and this file is scored.
+`~/kalshi/data/s4-maker-switch`, recorded by the hash-checked recorders with unchanged parameters, per `CAPTURE_DATA3.md`. All of
+data/s4-maker-switch is test data. Nothing computes markout or maker P&L on data/s4-maker-switch until the capture ends and this file is scored.
 
 ## Measurement (identical to confluence_explore.py, PRE=1)
 - Mid = (bb+ba)/2 from the nearest book within 30s; two-sided books only (0 < bb < ba < 1).
@@ -52,5 +52,5 @@ ON contract-weighted mean; OFF mean; ON by city, 3h UTC band, mid band and sprea
 - The switch needs quotes pulled before the taker arrives. Latency is not measured here.
 
 ## Self-test (mechanics only)
-`python3 07-prereg/prereg_eval_s4.py ~/kalshi/data2 --selftest` ran on 2026-11-20 (seen data; the rule came from it,
+`python3 studies/04-maker-switch/prereg_eval_s4.py ~/kalshi/data/s2-yes-side --selftest` ran on 2026-11-20 (seen data; the rule came from it,
 so passing there means nothing). ON 44%, P1 +0.69¢ [0.59, 0.80], P2 +0.97¢, P3 7/7 blocks > 0, P4 +0.34¢.

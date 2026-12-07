@@ -1,7 +1,7 @@
 # PRE-REGISTERED: YES-taker-only maker rule (Kalshi daily-high complex)
 
-Frozen 2026-11-06, before any data in `~/kalshi/data2` existed. This file,
-`prereg_eval.py`, `01-recorders/rec3.py` and `01-recorders/xsec.py` are hashed in
+Frozen 2026-11-06, before any data in `~/kalshi/data/s2-yes-side` existed. This file,
+`prereg_eval.py`, `recorders/rec3.py` and `recorders/xsec.py` are hashed in
 `prereg.sha256`. Do not edit any of them. If a criterion fails, the rule is
 rejected. Do not tune it and do not re-run it with changed thresholds.
 
@@ -19,11 +19,11 @@ costs. Concretely, the maker rests YES asks (equivalently NO bids) and never
 rests YES bids.
 
 ## Data (fresh holdout)
-- `~/kalshi/data2`, a fresh 72h capture with the frozen recorders, unchanged parameters:
+- `~/kalshi/data/s2-yes-side`, a fresh 72h capture with the frozen recorders, unchanged parameters:
   - `rec3.py 259200 1.0 10 5`
   - `xsec.py 259200 30`
 - The same series and the same market-picking logic.
-- No interim markout analysis is run on data2. The health check reports counts only.
+- No interim markout analysis is run on data/s2-yes-side. The health check reports counts only.
 - Scored once by `prereg_eval.py` after both recorders finish.
 
 ## Measurement (identical to leaks2.py)

@@ -1,8 +1,8 @@
 # Study 4 scoring script: maker quoting switch ("off when the taker chases the move or hits the thin side").
-# Pre-registered in 07-prereg/PREREGISTERED_maker_switch.md. Run ONCE on data3 after the capture ends.
-#   python3 07-prereg/prereg_eval_s4.py ~/kalshi/data3            <- the one scoring run
-#   python3 07-prereg/prereg_eval_s4.py ~/kalshi/data2 --selftest <- mechanics check on already-seen data only
-# Features copy 02-analysis/confluence_explore.py with PRE=1 (book strictly before the trade).
+# Pre-registered in studies/04-maker-switch/PREREGISTERED_maker_switch.md. Run ONCE on data/s4-maker-switch after the capture ends.
+#   python3 studies/04-maker-switch/prereg_eval_s4.py ~/kalshi/data/s4-maker-switch            <- the one scoring run
+#   python3 studies/04-maker-switch/prereg_eval_s4.py ~/kalshi/data/s2-yes-side --selftest <- mechanics check on already-seen data only
+# Features copy analysis/confluence_explore.py with PRE=1 (book strictly before the trade).
 import json, bisect, collections, datetime as dt, os, sys
 import numpy as np
 

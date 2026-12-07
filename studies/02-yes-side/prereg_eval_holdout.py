@@ -2,7 +2,7 @@
 # Only change vs prereg_eval.py: trades scored only if ts >= HOLD = T0 + 4*86400; P2 blocks start at HOLD.
 import json, bisect, math, statistics as st, collections, datetime as dt, os, sys
 import numpy as np
-D=sys.argv[1] if len(sys.argv)>1 else os.path.expanduser("~/kalshi/data2")
+D=sys.argv[1] if len(sys.argv)>1 else os.path.expanduser("~/kalshi/data/s2-yes-side")
 SEED=20261106; NBOOT=10000; BE=0.50
 def pt(s):
     s=s.replace('Z','')

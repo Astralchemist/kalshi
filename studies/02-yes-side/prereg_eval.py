@@ -1,7 +1,7 @@
 # Frozen scoring for PREREGISTERED_yes_side.md. Run once: python3 prereg_eval.py <datadir>
 import json, bisect, math, statistics as st, collections, datetime as dt, os, sys
 import numpy as np
-D=sys.argv[1] if len(sys.argv)>1 else os.path.expanduser("~/kalshi/data2")
+D=sys.argv[1] if len(sys.argv)>1 else os.path.expanduser("~/kalshi/data/s2-yes-side")
 SEED=20261106; NBOOT=10000; BE=0.50
 def pt(s):
     s=s.replace('Z','')
