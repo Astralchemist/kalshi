@@ -1,0 +1,6 @@
+[Unit]
+Description=Watch the LP3/LP4 quick-tunnel URL for changes
+[Service]
+Type=oneshot
+WorkingDirectory=%h/kalshi
+ExecStart=/bin/bash %h/kalshi/tools/watch_cf_url.sh

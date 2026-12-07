@@ -1,0 +1,7 @@
+[Unit]
+Description=Check LP3/LP4 tunnel URL every 5 min
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+[Install]
+WantedBy=timers.target
