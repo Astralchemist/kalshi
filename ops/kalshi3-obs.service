@@ -1,0 +1,12 @@
+[Unit]
+Description=Kalshi settlement-station observation recorder (METAR + NWS), 21 days
+After=network-online.target
+[Service]
+WorkingDirectory=%h/kalshi/data/s4-maker-switch
+ExecStart=/usr/bin/python3 %h/kalshi/recorders/obs.py 1814400 60 300
+StandardOutput=append:%h/kalshi/data/s4-maker-switch/obs.log
+StandardError=append:%h/kalshi/data/s4-maker-switch/obs.log
+Restart=on-failure
+RestartSec=30
+[Install]
+WantedBy=default.target

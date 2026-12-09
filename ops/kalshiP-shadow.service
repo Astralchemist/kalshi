@@ -1,0 +1,8 @@
+[Unit]
+Description=Kalshi LP1 shadow-exit-lab nightly run (oneshot)
+[Service]
+Type=oneshot
+WorkingDirectory=%h/kalshi
+ExecStart=/usr/bin/python3 -I %h/kalshi/analysis/shadow_exit_lab.py
+StandardOutput=append:%h/kalshi/data/lp1/shadow_lab.log
+StandardError=append:%h/kalshi/data/lp1/shadow_lab.log

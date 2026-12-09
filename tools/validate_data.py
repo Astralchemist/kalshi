@@ -3,7 +3,7 @@
     python3 -I tools/validate_data.py            # full (hashes frozen files)
     python3 -I tools/validate_data.py --nohash   # skip sha256 (fast)
 
-SAFE ON SEALED DATA: for data2 (holdout sealed by 06-prereg/CAPTURE_7D_SPLIT.md) and forecast/candles (frozen
+SAFE ON SEALED DATA: for data/s2-yes-side (holdout sealed by studies/02-yes-side/CAPTURE_7D_SPLIT.md) and forecast/candles (frozen
 PREREGISTERED_forecast_vs_market.md) this reports structure, counts and timestamps only. It never reads prices
 against outcomes, never computes markout, never compares candles with forecasts.
 """
@@ -64,7 +64,7 @@ def flat(path, n, first, last, note, live=False):
 
 # ---- orderflow captures ----
 print("== orderflow captures")
-for d, live in (("data", False), ("data2", True)):
+for d, live in (("data/s1-orderflow", False), ("data/s2-yes-side", True)):
     for name, tsk, key, gw in (("books.jsonl", "ts", None, 600), ("trades.jsonl", "ct", "id", 3600),
                                ("xsec.jsonl", "ts", None, 600)):
         p = R / d / name
@@ -116,7 +116,7 @@ for p in sorted((F / "cli").glob("*.json")):
 
 # ---- pre-registration hash checks ----
 print("== pre-registration hashes")
-for hf, base in ((R / "06-prereg/capture7d.sha256", R), (R / "forecast/prereg.sha256", F)):
+for hf, base in ((R / "studies/02-yes-side/capture7d.sha256", R), (R / "forecast/prereg.sha256", R)):
     for l in open(hf):
         h, name = l.split()
         ok = hashlib.sha256(open(base / name, "rb").read()).hexdigest() == h

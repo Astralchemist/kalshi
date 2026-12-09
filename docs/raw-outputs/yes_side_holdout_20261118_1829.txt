@@ -1,0 +1,60 @@
+=== PRE-REGISTERED EVAL yes_side | 2026-11-18 18:29 UTC | data=data/s2-yes-side
+books=5,668,587 trades=124,692 scored=47,806 markets=158 span=168.00h events=34
+HOLDOUT window: trades with ts >= 2026-11-10 06:09:53 UTC (T0 + 4d); P2 blocks from HOLD
+
+P1 YES-taker 300s: n=29268 mean=0.585c cluster95=[0.125,1.206]  need n>=2000 & hi<0.5 -> FAIL
+P2 per-24h blocks: blk0: n=10421 mean=-0.043; blk1: n=9284 mean=0.832; blk2: n=9563 mean=1.029  need >=2 of 3 below 0.5 -> FAIL
+P3 NO-YES 300s: NO n=17725 mean=1.037  diff=0.452 cluster95=[-0.528,1.282]  need lo>0 -> FAIL
+P4 YES-taker 300s, mid 0.35-0.65: n=9528 mean=2.032  need n>=300 & mean<0.5 -> FAIL
+
+VERDICT: REJECTED
+
+---- reported, not judged ----
+    30s  all n=47731 0.454 | yes n=29719 0.434 | no n=18012 0.487
+    60s  all n=47679 0.534 | yes n=29687 0.431 | no n=17992 0.705
+   120s  all n=47536 0.660 | yes n=29604 0.438 | no n=17932 1.024
+   300s  all n=46993 0.755 | yes n=29268 0.585 | no n=17725 1.037
+  YES 300s contract-weighted mean: -0.176c
+
+  YES-taker 300s by hour UTC
+    00                     n=   286 mean=  0.650
+    01                     n=   452 mean=  0.559
+    02                     n=   420 mean=  0.582
+    03                     n=   303 mean=  3.894
+    04                     n=   397 mean=  1.397
+    05                     n=   577 mean=  0.789
+    06                     n=   269 mean=  0.015
+    07                     n=   281 mean=  0.021
+    08                     n=   225 mean=  0.651
+    09                     n=   361 mean=  0.212
+    10                     n=   545 mean=  0.204
+    11                     n=   828 mean=  0.229
+    12                     n=  1235 mean=  0.050
+    13                     n=  1846 mean=  0.194
+    14                     n=  2195 mean=  0.244
+    15                     n=  2899 mean=  2.196
+    16                     n=  3281 mean=  2.394
+    17                     n=  3293 mean= -1.418
+    18                     n=  2512 mean=  1.590
+    19                     n=  3426 mean=  0.371
+    20                     n=  2398 mean=  0.250
+    21                     n=   532 mean= -5.093
+    22                     n=   370 mean=  0.212
+    23                     n=   337 mean= -0.101
+
+  YES-taker 300s by city
+    KXHIGHAUS              n=  1052 mean=  1.768
+    KXHIGHCHI              n=  1288 mean= -0.203
+    KXHIGHLAX              n= 11079 mean=  0.252
+    KXHIGHMIA              n=  1279 mean=  3.226
+    KXHIGHNY               n= 13556 mean=  0.568
+    KXHIGHTATL             n=   398 mean=  0.795
+    KXHIGHTBOS             n=   345 mean=  0.690
+    KXHIGHTDAL             n=   271 mean=  1.293
+
+  YES-taker 300s by mid bucket
+    0.10-0.35              n=  7700 mean=  0.469
+    0.35-0.65              n=  9528 mean=  2.032
+    0.65-0.90              n=  5668 mean=  0.407
+    <0.10                  n=  4880 mean=  0.220
+    >0.90                  n=  1492 mean= -6.187

@@ -1,0 +1,16 @@
+=== Study 4 maker switch | data=/home/bob/kalshi/data/s4-maker-switch | SCORING RUN | 2026-11-27 13:26 UTC
+T0=2026-11-20 12:26:39 UTC  trades scored=60,832  events=58  ON=28,336 (47%)  OFF=32,496
+P1 ON-trades maker P&L 300s: n=28336 events=57 mean=+0.995c cluster95=[+0.788,+1.181]  need n>=5000, events>=30, lo>0 -> PASS
+P2 switch adds value, mean(ON)-mean(OFF): +0.616c cluster95=[+0.122,+1.134]  need lo>0 -> PASS
+P3 per-24h blocks (ON, n>=500): blk0: n=4662 mean=+1.051; blk1: n=3889 mean=+0.618; blk2: n=3484 mean=+1.347; blk3: n=4634 mean=+1.131; blk4: n=3930 mean=+1.207; blk5: n=4004 mean=+1.059; blk6: n=3733 mean=+0.529  need >=5 qualifying blocks and >=5 with mean>0 -> PASS
+P4 ON trades in 1c-spread books: n=12576 mean=+0.604c  need n>=1000 and mean>0 -> PASS
+
+VERDICT: CONFIRMED
+
+--- Reported, not judged
+  ON contract-weighted mean: +1.111c   OFF mean: +0.379c
+  ON by city: ATL n=347 +0.65; AUS n=526 +0.43; BOS n=319 +0.81; CHI n=1749 +1.22; DAL n=761 +0.51; LAX n=6965 +0.99; MIA n=4090 +1.14; NY n=13579 +0.99
+  ON by hour band UTC: 00-02 n=2046 +0.69; 03-05 n=1515 +0.95; 06-08 n=1621 +0.36; 09-11 n=1809 +0.61; 12-14 n=5244 +0.80; 15-17 n=7313 +1.12; 18-20 n=5683 +1.16; 21-23 n=3105 +1.52
+  ON by mid: .10-.35 n=6013 +1.24; .35-.65 n=10565 +0.78; .65-.90 n=3902 +1.31; <.10 n=4672 +0.82; >.90 n=3184 +1.13
+  ON by spread: 1c n=12576 +0.60; 2c n=6290 +1.09; 3c n=3837 +1.04; 4c+ n=5633 +1.73
+exit=0

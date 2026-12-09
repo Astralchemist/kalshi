@@ -1,0 +1,12 @@
+[Unit]
+Description=Kalshi cross-section sampler
+After=network-online.target
+[Service]
+WorkingDirectory=%h/kalshi/data
+ExecStart=/usr/bin/python3 %h/kalshi/recorders/xsec.py 86400 30
+StandardOutput=append:%h/kalshi/data/xsec.log
+StandardError=append:%h/kalshi/data/xsec.log
+Restart=on-failure
+RestartSec=30
+[Install]
+WantedBy=default.target
