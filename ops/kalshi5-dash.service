@@ -1,0 +1,12 @@
+[Unit]
+Description=Kalshi LP4 dashboard snapshot generator (dashserv_lp34 LP4 on data/lp4)
+After=network-online.target
+[Service]
+WorkingDirectory=%h/kalshi
+ExecStart=/usr/bin/python3 -I %h/kalshi/tools/dashserv_lp34.py LP4 %h/kalshi/data/lp4
+StandardOutput=append:%h/kalshi/data/lp4/dash.log
+StandardError=append:%h/kalshi/data/lp4/dash.log
+Restart=always
+RestartSec=15
+[Install]
+WantedBy=default.target

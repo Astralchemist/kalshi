@@ -1,0 +1,10 @@
+[Unit]
+Description=Kalshi LP3/LP4 dashboard web server (vite preview of dist/ on 8788)
+After=network-online.target
+[Service]
+WorkingDirectory=%h/kalshi/dashboard
+ExecStart=/home/bob/.npm-global/bin/npx vite preview --host 127.0.0.1 --port 8788 --strictPort
+Restart=always
+RestartSec=10
+[Install]
+WantedBy=default.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=Kalshi LP4 ladder-sum set engine (zero money, 14-day study)
+After=network-online.target
+[Service]
+WorkingDirectory=%h/kalshi/data/lp4
+ExecStart=/usr/bin/python3 -I %h/kalshi/analysis/papermaker_lp4.py 1209600 1.0 30 5
+StandardOutput=append:%h/kalshi/data/lp4/paper.log
+StandardError=append:%h/kalshi/data/lp4/paper.log
+Restart=always
+RestartSec=20
+[Install]
+WantedBy=default.target

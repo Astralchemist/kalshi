@@ -1,0 +1,7 @@
+[Unit]
+Description=Kalshi LP4 nightly settled-results fetch (evALL tape upkeep)
+[Timer]
+OnCalendar=*-*-* 13:35:00 UTC
+Persistent=true
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,8 @@
+[Unit]
+Description=Kalshi LP3 nightly settled-results fetch run (oneshot)
+[Service]
+Type=oneshot
+WorkingDirectory=%h/kalshi
+ExecStart=/bin/bash %h/kalshi/tools/fetch_ev_lp3.sh
+StandardOutput=append:%h/kalshi/data/lp3/fetch_ev.log
+StandardError=append:%h/kalshi/data/lp3/fetch_ev.log

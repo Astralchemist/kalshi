@@ -1,0 +1,11 @@
+[Unit]
+Description=Kalshi LP3/LP4 dashboard Cloudflare quick tunnel (temporary public URL)
+After=network-online.target
+[Service]
+ExecStart=%h/.local/bin/cloudflared tunnel --url http://127.0.0.1:8788 --no-autoupdate --protocol http2
+StandardOutput=append:%h/kalshi/data/lp1/cloudflared34.log
+StandardError=append:%h/kalshi/data/lp1/cloudflared34.log
+Restart=always
+RestartSec=10
+[Install]
+WantedBy=default.target

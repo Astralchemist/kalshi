@@ -1,0 +1,12 @@
+[Unit]
+Description=Kalshi LP3 boundary-wedge hold-to-settle engine (zero money, 14-day study)
+After=network-online.target
+[Service]
+WorkingDirectory=%h/kalshi/data/lp3
+ExecStart=/usr/bin/python3 -I %h/kalshi/analysis/papermaker_lp3.py 1209600 1.0 12 5
+StandardOutput=append:%h/kalshi/data/lp3/paper.log
+StandardError=append:%h/kalshi/data/lp3/paper.log
+Restart=always
+RestartSec=20
+[Install]
+WantedBy=default.target
