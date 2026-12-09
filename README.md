@@ -22,7 +22,11 @@ Then open:
 
 From a remote machine, tunnel first: `ssh -L 8765:127.0.0.1:8765 <user>@<server>`.
 
-The data is already committed in `viz/data/` (cells.csv, trades.csv). The vendor dependencies (FINOS Perspective 3.1.3) are local in `viz/vendor/`, so the pages work offline.
+The replication charts read only `viz/data/cells.csv`, which is committed, so they work offline; they are also published at
+**https://astralchemist.github.io/kalshi/**. The table explorer also needs `viz/data/trades.csv`, which is **not**
+committed: it is per-trade Kalshi data, and Kalshi's data terms do not allow redistributing it. Regenerate it locally
+before opening the explorer: `EXPORT=viz/data PRE=1 python3 -I analysis/confluence_explore.py` (needs the
+`data/s2-yes-side` capture). The vendor dependencies (FINOS Perspective 3.1.3) are local in `viz/vendor/`.
 
 Screenshots of what you'll see are in `viz/screenshots/` — the summary tiles, the DISC vs HOLD scatter, the single-factor bars, the forest plot, and the table explorer.
 
