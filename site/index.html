@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No strategy beat the fees: Kalshi temperature market research</title>
+<meta name="description" content="A public, pre-registered research record testing whether a market maker can earn more than the fees in Kalshi's daily-high temperature markets. Every result is kept, including the negative ones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --paper:#E3E9ED; --plot:#F6F8F9; --ink:#1C2B39; --graphite:#55636F; --faint:#7D8A95;
+    --rule:#C3CED6; --grid:#DCE3E8;
+    --disc:#2E6F95; --hold:#C08A12; --c3:#6F8F6A; --cost:#B3343F; --gain:#1C2B39;
+    --sans:"Archivo", "Helvetica Neue", Arial, sans-serif;
+    --serif:"Source Serif 4", Georgia, serif;
+  }
+  @media (prefers-color-scheme: dark) { :root {
+    color-scheme: dark;
+    --paper:#111A21; --plot:#17232C; --ink:#E4EBF0; --graphite:#A3B1BC; --faint:#7C8B97;
+    --rule:#2C3B47; --grid:#22303A;
+    --disc:#5FA3CC; --hold:#E0AE3C; --c3:#93B58D; --cost:#E06A70; --gain:#E4EBF0; } }
+
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:400 18px/1.6 var(--serif); }
+  a { color:inherit; text-decoration-thickness:1px; text-underline-offset:3px; }
+  a:hover { text-decoration-thickness:2px; }
+  :focus-visible { outline:2px solid var(--disc); outline-offset:3px; border-radius:2px; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 28px; }
+  .prose { max-width:64ch; }
+
+  /* masthead */
+  .mast { display:flex; justify-content:space-between; align-items:baseline; gap:16px; padding:26px 0 0;
+          font:500 15px/1.3 var(--sans); font-stretch:90%; color:var(--graphite); }
+  .mast strong { color:var(--ink); font-weight:700; }
+
+  /* hero */
+  .hero { padding:64px 0 40px; }
+  h1 { font:850 clamp(44px, 8.4vw, 112px)/0.9 var(--sans); font-stretch:68%; letter-spacing:-0.01em;
+       margin:0 0 28px; max-width:11ch; }
+  .lede { font-size:21px; line-height:1.55; margin:0; color:var(--ink); }
+  .lede + .lede { margin-top:14px; color:var(--graphite); font-size:18px; }
+
+  /* the friction waterfall */
+  .ledger { margin:52px 0 0; padding:28px 0 8px; border-top:2px solid var(--ink); }
+  .ledger figcaption { font:600 16px/1.4 var(--sans); font-stretch:92%; margin-bottom:22px; max-width:70ch; }
+  .ledger figcaption span { font-weight:400; color:var(--graphite); }
+  .wf { display:grid; grid-template-columns:minmax(170px, 300px) 1fr 84px; column-gap:20px; }
+  .wf .row { display:contents; }
+  .wf .lab { font:400 16px/1.25 var(--sans); font-stretch:95%; padding:11px 0; align-self:center; }
+  .wf .row.total .lab { font-weight:700; }
+  .wf .track { position:relative; height:44px; align-self:center; }
+  .wf .track::before { content:""; position:absolute; left:var(--z); top:-6px; bottom:-6px; width:1.5px; background:var(--ink); opacity:.55; }
+  .wf .bar { position:absolute; top:9px; height:26px; left:var(--l); width:var(--w); background:var(--c); border-radius:2px;
+             transform-origin:var(--o) 50%; animation:grow .55s cubic-bezier(.2,.7,.2,1) both; animation-delay:var(--d); }
+  .wf .row.step .bar { height:14px; top:15px; opacity:.92; }
+  .wf .val { font:700 22px/1 var(--sans); font-stretch:80%; font-variant-numeric:tabular-nums; text-align:right; align-self:center; }
+  .wf .val.neg { color:var(--cost); }
+  .wf .axis { grid-column:2; position:relative; height:26px; font:400 13px/1 var(--sans); color:var(--faint); font-variant-numeric:tabular-nums; }
+  .wf .axis span { position:absolute; top:8px; transform:translateX(-50%); }
+  .wf .axis-note { grid-column:2; font:400 13px/1.3 var(--sans); color:var(--faint); text-align:center; padding-top:4px; }
+  @keyframes grow { from { transform:scaleX(0); } }
+  @media (prefers-reduced-motion: reduce) { .wf .bar { animation:none; } }
+
+  /* sections */
+  section { padding:72px 0 0; }
+  h2 { font:800 clamp(30px, 4vw, 44px)/1.02 var(--sans); font-stretch:72%; margin:0 0 16px; max-width:22ch; }
+  h3 { font:700 21px/1.2 var(--sans); font-stretch:85%; margin:0 0 6px; }
+  p { margin:0 0 14px; }
+  .muted { color:var(--graphite); }
+
+  /* method */
+  .rules { display:grid; grid-template-columns:repeat(3, 1fr); gap:28px; margin-top:28px; }
+  .rules div { border-top:1px solid var(--rule); padding-top:14px; }
+  .rules p { font-size:17px; color:var(--graphite); margin:0; }
+
+  /* record */
+  .record { margin-top:28px; border-top:2px solid var(--ink); }
+  .entry { display:grid; grid-template-columns:150px 1fr 230px; gap:24px; padding:20px 0; border-bottom:1px solid var(--rule); }
+  .entry time { font:500 15px/1.4 var(--sans); font-stretch:90%; color:var(--graphite); padding-top:3px; }
+  .entry h3 { margin-bottom:4px; }
+  .entry p { margin:0; font-size:17px; color:var(--graphite); }
+  .verdict { font:800 22px/1.1 var(--sans); font-stretch:75%; }
+  .verdict small { display:block; font:400 15px/1.4 var(--sans); font-stretch:95%; color:var(--graphite); margin-top:5px; font-variant-numeric:tabular-nums; }
+  .verdict.no { color:var(--cost); }
+  .verdict.live { color:var(--disc); }
+
+  /* exhibit */
+  .facts { display:flex; flex-wrap:wrap; gap:14px 40px; margin:30px 0 8px; padding:18px 0; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); }
+  .fact b { display:block; font:800 34px/1 var(--sans); font-stretch:72%; font-variant-numeric:tabular-nums; }
+  .fact span { display:block; font:400 14px/1.35 var(--sans); color:var(--graphite); max-width:24ch; margin-top:4px; }
+  .chart { margin-top:52px; }
+  .chart > p { font-size:17px; color:var(--graphite); max-width:70ch; }
+  .plot { background:var(--plot); border-radius:6px; padding:18px 18px 10px; margin-top:16px; }
+  .ctl { display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center; font:400 14px/1.3 var(--sans); color:var(--graphite); margin-bottom:10px; }
+  .key { display:inline-flex; align-items:center; gap:7px; }
+  .sw { width:11px; height:11px; border-radius:50%; display:inline-block; }
+  .bar-key { width:18px; height:3px; background:var(--faint); display:inline-block; border-radius:2px; }
+  select { font:500 14px var(--sans); background:var(--paper); color:var(--ink); border:1px solid var(--rule); border-radius:4px; padding:5px 8px; }
+  svg { display:block; width:100%; overflow:visible; }
+  svg text { fill:var(--graphite); font:400 12px var(--sans); font-variant-numeric:tabular-nums; }
+  svg .lab { fill:var(--ink); font-size:12.5px; }
+  svg .grp { fill:var(--ink); font-size:12.5px; font-weight:700; }
+  .grid { stroke:var(--grid); }
+  .zero { stroke:var(--ink); stroke-opacity:.5; stroke-width:1.5; }
+  .diag { stroke:var(--faint); stroke-dasharray:5 5; }
+  #tip { position:fixed; pointer-events:none; background:var(--plot); color:var(--ink); border:1px solid var(--rule); border-radius:5px;
+         padding:9px 11px; font:400 13px/1.45 var(--sans); box-shadow:0 6px 20px rgba(20,35,50,.18); display:none; max-width:320px; z-index:9; }
+  #tip b { font-weight:700; }
+  #tip .m { color:var(--graphite); font-variant-numeric:tabular-nums; }
+
+  footer { margin-top:96px; padding:28px 0 56px; border-top:2px solid var(--ink); font:400 15px/1.6 var(--sans); color:var(--graphite); }
+  footer .cols { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+  footer a { color:var(--ink); }
+
+  @media (max-width: 820px) {
+    body { font-size:17px; }
+    .wrap { padding:0 18px; }
+    .hero { padding-top:40px; }
+    .lede { font-size:19px; }
+    .wf { grid-template-columns:1fr 66px; }
+    .wf .lab { grid-column:1 / -1; padding:10px 0 0; }
+    .wf .track { grid-column:1; }
+    .wf .track::before { top:0; bottom:0; }
+    .wf .axis, .wf .axis-note { grid-column:1; }
+    .wf .val { font-size:19px; }
+    .rules { grid-template-columns:1fr; gap:0; }
+    .rules div { padding:14px 0; }
+    .entry { grid-template-columns:1fr; gap:6px; }
+    footer .cols { grid-template-columns:1fr; }
+    .mast { flex-direction:column; gap:4px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <span><strong>Kalshi temperature markets</strong>, a public research record</span>
+    <a href="https://github.com/Astralchemist/kalshi">Code and full record on GitHub</a>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>No strategy we tested beat the fees.</h1>
+      <p class="lede prose">From September to December 2026 we tested whether a market maker could earn more than it costs to
+        trade in Kalshi's daily-high temperature markets. Every hypothesis was written down and frozen before the data that
+        tested it existed, and every result is kept here, including the ones that failed.</p>
+      <p class="lede prose">The edge is real but small. The exchange fee takes most of it, and the cost of getting out of a
+        position takes the rest.</p>
+
+      <figure class="ledger" aria-labelledby="wf-cap">
+        <figcaption id="wf-cap">Where the edge goes, in cents per contract.
+          <span>The confirmed quote-switch rule, measured on the live paper-trading tape (run 47).</span></figcaption>
+        <div class="wf" id="wf" role="img" aria-label="Average edge before costs is plus 1.56 cents per contract. The exchange fee takes 1.25 cents, leaving plus 0.31 cents at perfect fills. Exiting 1 cent worse leaves minus 0.69 cents; 2 cents worse leaves minus 1.69 cents."></div>
+      </figure>
+    </div>
+
+    <section aria-labelledby="how">
+      <h2 id="how">How it was tested</h2>
+      <p class="prose">Most trading research fails quietly: a pattern is found, the rules are adjusted until it looks good,
+        and nobody records what was tried first. These rules were set up to make that impossible.</p>
+      <div class="rules">
+        <div><h3>Written before the data</h3><p>Each study's hypothesis, decision rule and pass thresholds were fixed in a
+          document before the market data that would test it had been recorded.</p></div>
+        <div><h3>Locked with a fingerprint</h3><p>The plan and its scoring code were hashed (SHA-256). Any later edit shows
+          up, so changes have to be made openly as dated amendments.</p></div>
+        <div><h3>Scored once</h3><p>The sealed test data is read a single time, by the frozen code, when the window closes.
+          A rule that fails is dropped, not tuned until it passes.</p></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="rec">
+      <h2 id="rec">What each study found</h2>
+      <p class="prose muted">In the order they were run. Amounts are profit per contract, in cents.</p>
+      <div class="record">
+        <article class="entry">
+          <time>Sep 21 – Nov 6</time>
+          <div><h3>Do disappearing orders predict price moves?</h3>
+            <p>A 24-hour capture of 787,897 order-book snapshots, looking for traders pulling orders just before the price moves.</p></div>
+          <div class="verdict no">Didn't replicate<small>1.4 point difference, inside a ±6.6 margin of error</small></div>
+        </article>
+        <article class="entry">
+          <time datetime="2026-11-09">Nov 9</time>
+          <div><h3>Do public weather forecasts beat the market?</h3>
+            <p>Forecast-implied prices against market prices on 10,654 contracts.</p></div>
+          <div class="verdict no">Rejected<small>−2.62¢ per contract, range −3.38 to −1.86. The market was the better forecaster.</small></div>
+        </article>
+        <article class="entry">
+          <time datetime="2026-11-18">Nov 18</time>
+          <div><h3>Does quoting only against YES buyers pay?</h3>
+            <p>A maker rule frozen before a 7-day capture, scored once on the sealed last three days.</p></div>
+          <div class="verdict no">Rejected<small>+0.59¢ on average, but −0.18¢ weighted by contracts</small></div>
+        </article>
+        <article class="entry">
+          <time datetime="2026-11-27">Nov 27</time>
+          <div><h3>Does switching quotes off when traders are chasing help?</h3>
+            <p>A quote on/off rule frozen before its own 7-day capture. Measured against the mid-price, not real fills.</p></div>
+          <div class="verdict">Confirmed<small>+0.995¢, range +0.79 to +1.18, positive all 7 days. Too small for real fills.</small></div>
+        </article>
+        <article class="entry">
+          <time>Nov 27 – Dec 6</time>
+          <div><h3>Does the confirmed rule survive live markets?</h3>
+            <p>Two zero-money paper-trading engines running the frozen rule against the live order book.</p></div>
+          <div class="verdict no">No edge<small>−5.25¢ with realistic queue position; −1.62¢ exiting at market</small></div>
+        </article>
+        <article class="entry">
+          <time datetime="2026-12-07">Dec 7 onward</time>
+          <div><h3>Can the settlement rule itself be traded?</h3>
+            <p>Markets settle at the public station's daily high plus 1°F in 52.5% of 2,648 city-days. Two studies test trading that directly.</p></div>
+          <div class="verdict live">Running<small>Verdicts not in yet</small></div>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="scan">
+      <h2 id="scan">The pattern hunt behind Study 4</h2>
+      <p class="prose">After Study 2 was scored, we scanned 1,382 combinations of market conditions (time of day, city, price,
+        spread, order size and more) across 88,007 trades from Nov 6 to 13, splitting each into a first half and a second
+        half. This is where the quote-switch idea came from.</p>
+      <p class="prose muted">None of this counts as evidence. The second half had already been looked at, and most
+        combinations overlap, so they are not independent tests. Amounts are the maker's profit 5 minutes after each
+        trade, before fees.</p>
+      <div class="facts" id="facts"></div>
+
+      <div class="chart">
+        <h3>Does the first half predict the second?</h3>
+        <p>Each dot is one combination, sized by number of trades. If the patterns were real, dots would line up along the
+          dashed diagonal. Noise gives a round cloud around zero.</p>
+        <div class="plot">
+          <div class="ctl">
+            <span class="key"><span class="sw" style="background:var(--disc)"></span>1 condition</span>
+            <span class="key"><span class="sw" style="background:var(--hold)"></span>2 conditions</span>
+            <span class="key"><span class="sw" style="background:var(--c3)"></span>3 conditions</span>
+            <label>Side <select id="sideSel"><option value="all">all</option><option value="no">NO takers</option><option value="yes">YES takers</option><option value="any">not split by side</option></select></label>
+            <span id="rOut"></span>
+          </div>
+          <div id="scatter"></div>
+        </div>
+      </div>
+
+      <div class="chart">
+        <h3>Single conditions, first half against second</h3>
+        <p>One row per condition. When both dots sit on the same side of zero, the condition held up. The grey bar is the
+          95% range for both halves together.</p>
+        <div class="plot">
+          <div class="ctl">
+            <span class="key"><span class="sw" style="background:var(--disc)"></span>first half</span>
+            <span class="key"><span class="sw" style="background:var(--hold)"></span>second half</span>
+            <span class="key"><span class="bar-key"></span>95% range</span>
+          </div>
+          <div id="dumbbell"></div>
+        </div>
+      </div>
+
+      <div class="chart">
+        <h3>The combinations that held up best</h3>
+        <p>Same sign in both halves, with a 95% range that excludes zero, ranked by how far that range sits from zero.
+          Check the event count on the right: a result resting on a few days of markets is fragile.</p>
+        <div class="plot">
+          <div class="ctl">
+            <label>Show <select id="forestSel"><option value="+">maker wins</option><option value="-">maker loses</option></select></label>
+            <label>At least <select id="evSel"><option>1</option><option selected>10</option><option>20</option><option>40</option></select> events</label>
+            <span class="key"><span class="sw" style="background:var(--disc)"></span>first half</span>
+            <span class="key"><span class="sw" style="background:var(--hold)"></span>second half</span>
+            <span class="key"><span class="sw" style="background:var(--ink);border-radius:1px"></span>both, with 95% range</span>
+          </div>
+          <div id="forest"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="cols">
+      <p>The full record is on <a href="https://github.com/Astralchemist/kalshi">GitHub</a>: the
+        <a href="https://github.com/Astralchemist/kalshi/blob/main/RUNS.md">run-by-run log</a>, the frozen study plans and
+        their hashes, the code, and the <a href="https://github.com/Astralchemist/kalshi/issues?q=is%3Aissue">bugs and dead ends</a>.</p>
+      <p>Raw market data isn't published, because Kalshi's data terms don't allow redistributing it. The recorders in the
+        repository can capture it again. Code is MIT licensed. Nothing here is investment advice.</p>
+    </div>
+  </footer>
+</div>
+<div id="tip"></div>
+
+<script>
+/* ---------- the friction waterfall ---------- */
+(() => {
+  const LO = -2, HI = 2, pct = v => (v - LO) / (HI - LO) * 100;
+  // [label, from, to, kind]  kind: total (bar from 0) or step (moves the running figure)
+  const rows = [
+    ["Average edge before costs", 0, 1.56, "total"],
+    ["Exchange fee", 1.56, 0.31, "step"],
+    ["Left with perfect fills", 0, 0.31, "total"],
+    ["Exiting 1¢ worse", 0.31, -0.69, "step"],
+    ["Exiting another 1¢ worse", -0.69, -1.69, "step"],
+    ["Left at 2¢ slippage", 0, -1.69, "total"],
+  ];
+  const wf = document.getElementById("wf");
+  const fmt = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+  wf.innerHTML = rows.map(([lab, a, b, kind], i) => {
+    const l = Math.min(a, b), w = Math.abs(b - a), down = b < a;
+    const color = kind === "step" ? "var(--cost)" : (b < 0 ? "var(--cost)" : "var(--gain)");
+    const shown = kind === "step" ? b - a : b;
+    return `<div class="row ${kind}"><div class="lab">${lab}</div>
+      <div class="track" style="--z:${pct(0)}%"><div class="bar" style="--l:${pct(l)}%;--w:${w / (HI - LO) * 100}%;--c:${color};--o:${down ? "right" : "left"};--d:${150 + i * 170}ms"></div></div>
+      <div class="val ${shown < 0 ? "neg" : ""}">${fmt(shown)}</div></div>`;
+  }).join("") +
+  `<div class="axis">${[-2, -1, 0, 1, 2].map(t => `<span style="left:${pct(t)}%">${t > 0 ? "+" + t : t < 0 ? "−" + -t : 0}¢</span>`).join("")}</div>
+   <div class="axis-note">losing money to the left of zero, making money to the right</div>`;
+})();
+
+/* ---------- confluence scan charts ---------- */
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+const tip = $("tip");
+const f2 = x => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(2);
+const nice = s => s.replace(/ x /g, ", ").replace(/ \| /g, ", ").replace("hband", "hour band").replace("imb", "book imbalance").replace("mom", "momentum");
+
+function parseCSV(text) {
+  const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i+1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cur); cur = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i+1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; }
+    else cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  const head = rows.shift();
+  return rows.filter(r => r.length === head.length).map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])));
+}
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.append(e);
+  return e;
+}
+function text(parent, x, y, s, attrs = {}) { const t = el("text", { x, y, ...attrs }, parent); t.textContent = s; return t; }
+const scale = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+function niceTicks(lo, hi, n = 6) {
+  const step0 = (hi - lo) / n, mag = 10 ** Math.floor(Math.log10(step0));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= step0);
+  const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(6));
+  return out;
+}
+function showTip(ev, html) {
+  tip.innerHTML = html; tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = ev.clientY - h - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => tip.style.display = "none";
+const cellTip = c => `<b>${nice(c.factors)}</b><br>${nice(c.cell)}<div class="m">${c.n.toLocaleString()} trades over ${c.events} events<br>first half ${f2(c.disc)}¢, second half ${f2(c.hold)}¢<br>both ${f2(c.mean)}¢, 95% range ${f2(c.lo)} to ${f2(c.hi)}</div>`;
+function sideOf(c) { const f = c.factors.split(" x "), i = f.indexOf("side"); return i < 0 ? "any" : c.cell.split(" | ")[i]; }
+function pearson(xs, ys) {
+  const n = xs.length, mx = xs.reduce((a, b) => a + b) / n, my = ys.reduce((a, b) => a + b) / n;
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < n; i++) { const dx = xs[i] - mx, dy = ys[i] - my; sxy += dx * dy; sxx += dx * dx; syy += dy * dy; }
+  return sxy / Math.sqrt(sxx * syy);
+}
+let CELLS = [];
+
+function facts() {
+  const rep = CELLS.filter(c => c.repeats);
+  const agree = CELLS.filter(c => c.factors !== "ALL" && (c.disc > 0) === (c.hold > 0)).length / (CELLS.length - 1);
+  const r = pearson(CELLS.map(c => c.disc), CELLS.map(c => c.hold));
+  const all = CELLS.find(c => c.factors === "ALL");
+  const F = [
+    [CELLS.length.toLocaleString(), "combinations tested"],
+    [rep.length, "held up in both halves, but they overlap heavily"],
+    [Math.round(agree * 100) + "%", "had the same sign in both halves; noise alone gives about 50%"],
+    [r.toFixed(2), "correlation between halves, where 1 is perfect and 0 is none"],
+    [f2(all.mean) + "¢", `average per contract over all trades, range ${f2(all.lo)} to ${f2(all.hi)}`],
+  ];
+  $("facts").innerHTML = F.map(([v, k]) => `<div class="fact"><b>${v}</b><span>${k}</span></div>`).join("");
+}
+
+function scatter() {
+  const host = $("scatter"); host.innerHTML = "";
+  const side = $("sideSel").value;
+  const pts = CELLS.filter(c => c.n >= 300 && c.order >= 1 && (side === "all" || sideOf(c) === side));
+  const W = host.clientWidth, H = Math.min(520, Math.max(320, W * 0.6)), m = { l: 46, r: 14, t: 10, b: 38 };
+  const ext = Math.max(...pts.flatMap(c => [Math.abs(c.disc), Math.abs(c.hold)])) * 1.05 || 1;
+  const x = scale(-ext, ext, m.l, W - m.r), y = scale(-ext, ext, H - m.b, m.t);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Scatter of first-half against second-half result per combination" }, host);
+  for (const t of niceTicks(-ext, ext)) {
+    el("line", { x1: x(t), x2: x(t), y1: m.t, y2: H - m.b, class: t === 0 ? "zero" : "grid" }, svg);
+    el("line", { y1: y(t), y2: y(t), x1: m.l, x2: W - m.r, class: t === 0 ? "zero" : "grid" }, svg);
+    text(svg, x(t), H - m.b + 16, t, { "text-anchor": "middle" });
+    text(svg, m.l - 7, y(t) + 4, t, { "text-anchor": "end" });
+  }
+  el("line", { x1: x(-ext), y1: y(-ext), x2: x(ext), y2: y(ext), class: "diag" }, svg);
+  text(svg, (m.l + W - m.r) / 2, H - 4, "first half (¢ per contract)", { "text-anchor": "middle" });
+  text(svg, 12, (m.t + H - m.b) / 2, "second half (¢ per contract)", { "text-anchor": "middle", transform: `rotate(-90 12 ${(m.t + H - m.b) / 2})` });
+  const col = ["", "var(--disc)", "var(--hold)", "var(--c3)"];
+  for (const o of [3, 2, 1]) for (const c of pts.filter(p => p.order === o)) {
+    const r = Math.max(3, Math.min(9, Math.sqrt(c.n) / 12));
+    const dot = el("circle", { cx: x(c.disc), cy: y(c.hold), r, fill: col[o], "fill-opacity": .62, stroke: "var(--plot)", "stroke-width": 1 }, svg);
+    dot.addEventListener("mousemove", e => { dot.setAttribute("stroke", "var(--ink)"); showTip(e, cellTip(c)); });
+    dot.addEventListener("mouseleave", () => { dot.setAttribute("stroke", "var(--plot)"); hideTip(); });
+  }
+  const r = pts.length > 2 ? pearson(pts.map(c => c.disc), pts.map(c => c.hold)) : NaN;
+  $("rOut").textContent = `${pts.length.toLocaleString()} combinations, correlation ${r.toFixed(2)}`;
+}
+
+function dumbbell() {
+  const host = $("dumbbell"); host.innerHTML = "";
+  const rows = CELLS.filter(c => c.order === 1);
+  const groups = [...new Set(rows.map(c => c.factors))];
+  const W = host.clientWidth, narrow = W < 560, rowH = 21, gapH = 24, m = { l: narrow ? 104 : 140, r: narrow ? 16 : 84, t: 8, b: 32 };
+  const H = m.t + m.b + rows.length * rowH + groups.length * gapH;
+  const lo = Math.min(...rows.flatMap(c => [c.lo, c.disc, c.hold])), hi = Math.max(...rows.flatMap(c => [c.hi, c.disc, c.hold]));
+  const pad = (hi - lo) * .04, x = scale(lo - pad, hi + pad, m.l, W - m.r);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "First half against second half for each single condition" }, host);
+  for (const t of niceTicks(lo - pad, hi + pad, narrow ? 5 : 8)) {
+    el("line", { x1: x(t), x2: x(t), y1: m.t, y2: H - m.b, class: t === 0 ? "zero" : "grid" }, svg);
+    text(svg, x(t), H - m.b + 16, t, { "text-anchor": "middle" });
+  }
+  text(svg, (m.l + W - m.r) / 2, H - 2, "¢ per contract; the maker wins to the right of zero", { "text-anchor": "middle" });
+  let yy = m.t;
+  for (const g of groups) {
+    yy += gapH; text(svg, 4, yy - 6, g === "ALL" ? "all trades" : nice(g), { class: "grp" });
+    for (const c of rows.filter(r => r.factors === g)) {
+      const cy = yy + rowH / 2;
+      const hit = el("rect", { x: 0, y: yy, width: W, height: rowH, fill: "transparent" }, svg);
+      text(svg, 16, cy + 4, c.cell, { class: "lab" });
+      el("line", { x1: x(c.lo), x2: x(c.hi), y1: cy, y2: cy, stroke: "var(--faint)", "stroke-opacity": .55, "stroke-width": 3, "stroke-linecap": "round" }, svg);
+      el("line", { x1: x(c.disc), x2: x(c.hold), y1: cy, y2: cy, stroke: "var(--ink)", "stroke-width": 1, "stroke-opacity": .45 }, svg);
+      el("circle", { cx: x(c.disc), cy, r: 5, fill: "var(--disc)", stroke: "var(--plot)", "stroke-width": 2 }, svg);
+      el("circle", { cx: x(c.hold), cy, r: 5, fill: "var(--hold)", stroke: "var(--plot)", "stroke-width": 2 }, svg);
+      if (c.repeats && !narrow) text(svg, W - m.r + 10, cy + 4, c.repeats === "+" ? "held up, +" : "held up, −", { class: "lab" });
+      hit.addEventListener("mousemove", e => { hit.setAttribute("fill", "var(--grid)"); showTip(e, cellTip(c)); });
+      hit.addEventListener("mouseleave", () => { hit.setAttribute("fill", "transparent"); hideTip(); });
+      svg.insertBefore(hit, svg.firstChild);
+      yy += rowH;
+    }
+  }
+}
+
+function forest() {
+  const host = $("forest"); host.innerHTML = "";
+  const sign = $("forestSel").value, minEv = +$("evSel").value;
+  let rows = CELLS.filter(c => c.repeats === sign && c.events >= minEv);
+  rows.sort((a, b) => sign === "+" ? b.lo - a.lo : a.hi - b.hi);
+  const total = rows.length; rows = rows.slice(0, 30);
+  if (!rows.length) { host.innerHTML = `<p class="muted">No combination meets that event count. Lower the minimum.</p>`; return; }
+  const W = host.clientWidth, narrow = W < 680, rowH = 23;
+  const m = { l: narrow ? 8 : 320, r: 60, t: 14, b: 32 };
+  const lineH = narrow ? rowH * 2 : rowH, H = m.t + m.b + rows.length * lineH;
+  const lo = Math.min(0, ...rows.flatMap(c => [c.lo, c.disc, c.hold])), hi = Math.max(0, ...rows.flatMap(c => [c.hi, c.disc, c.hold]));
+  const pad = (hi - lo) * .04, x = scale(lo - pad, hi + pad, m.l, W - m.r);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Forest plot of the combinations that held up best" }, host);
+  for (const t of niceTicks(lo - pad, hi + pad, 8)) {
+    el("line", { x1: x(t), x2: x(t), y1: m.t, y2: H - m.b, class: t === 0 ? "zero" : "grid" }, svg);
+    text(svg, x(t), H - m.b + 16, t, { "text-anchor": "middle" });
+  }
+  text(svg, (m.l + W - m.r) / 2, H - 2, `¢ per contract: top ${rows.length} of ${total}`, { "text-anchor": "middle" });
+  text(svg, W - 4, m.t - 4, "events", { "text-anchor": "end" });
+  rows.forEach((c, i) => {
+    const y0 = m.t + i * lineH, cy = y0 + lineH - rowH / 2;
+    const hit = el("rect", { x: 0, y: y0, width: W, height: lineH, fill: "transparent" }, svg);
+    const label = nice(c.cell);
+    if (narrow) text(svg, 8, y0 + 14, label, { class: "lab" });
+    else text(svg, m.l - 12, cy + 4, label.length > 46 ? label.slice(0, 45) + "…" : label, { class: "lab", "text-anchor": "end" });
+    el("line", { x1: x(c.lo), x2: x(c.hi), y1: cy, y2: cy, stroke: "var(--ink)", "stroke-width": 2, "stroke-linecap": "round" }, svg);
+    el("circle", { cx: x(c.disc), cy, r: 4, fill: "var(--disc)", stroke: "var(--plot)", "stroke-width": 1.5 }, svg);
+    el("circle", { cx: x(c.hold), cy, r: 4, fill: "var(--hold)", stroke: "var(--plot)", "stroke-width": 1.5 }, svg);
+    el("rect", { x: x(c.mean) - 4, y: cy - 4, width: 8, height: 8, fill: "var(--ink)", stroke: "var(--plot)", "stroke-width": 1.5 }, svg);
+    text(svg, W - 4, cy + 4, c.events, { "text-anchor": "end", class: c.events < 10 ? "grp" : "" });
+    hit.addEventListener("mousemove", e => { hit.setAttribute("fill", "var(--grid)"); showTip(e, cellTip(c)); });
+    hit.addEventListener("mouseleave", () => { hit.setAttribute("fill", "transparent"); hideTip(); });
+    svg.insertBefore(hit, svg.firstChild);
+  });
+}
+
+const renderAll = () => { scatter(); dumbbell(); forest(); };
+fetch("data/cells.csv").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); }).then(t => {
+  CELLS = parseCSV(t).map(c => ({ ...c, n: +c.n, events: +c.events, disc: +c.disc, hold: +c.hold, mean: +c.mean, lo: +c.lo, hi: +c.hi, order: +c.order }));
+  facts(); renderAll();
+  $("sideSel").onchange = scatter; $("forestSel").onchange = forest; $("evSel").onchange = forest;
+  let to; addEventListener("resize", () => { clearTimeout(to); to = setTimeout(renderAll, 150); });
+}).catch(e => { $("facts").innerHTML = `<p class="muted">The scan data didn't load (${e.message}). Reload the page, or see viz/data/cells.csv in the repository.</p>`; });
+</script>
+</body>
+</html>
