@@ -1,0 +1,13 @@
+09a0cfd34014cde5517d4322805004085485691eaacdfc657c624b20fc91f561  analysis/papermaker.py
+19a05907f848f7edea8c6f88bd2d7bc39fb5469e4f9f155c6e91585320120299  studies/05-live-paper/prereg_eval_lp.py
+aec9631ba3be1b3099c750165d933f6f1492f384c13769add344679b5b59f2f8  ops/kalshiP-paper.service
+0969bc19a4aaafc6faf61cc2615b19364f6e4644a5cd3d1c9cf183baeb34ce59  ops/kalshiP-ev.timer
+62e8d68eb94534de78cdb6ea8a37938c49a1decd26e9830521a7b99c0ada7ccc  tools/fetch_ev_daily.sh
+7ca1f4edfeda0ce4c58d28b5d661de23f50b613959e482b53a159d2b96e4f611  tools/fetch_ev3.py
+ac2f82aabcfdd534ee33cacc06a681cd81925fecd18c588e86d0eee3d96e2762  ops/kalshiP-ev.service
+f9954c6bf8428080c43bb3a6e40c478da33d95cd0e010e580ba4665d70ede704  studies/05-live-paper/PREREGISTERED_live_paper.md
+# re-pinned after amendment A1 (2026-11-27): telemetry-only, engine/eval numerics unchanged
+# SUPERSEDED for papermaker.py + prereg_eval_lp.py by amendments A2+A3 (2026-11-28):
+#   new authoritative hash -> studies/05-live-paper/preregLP_A2A3.sha256 (A2 boundary-wedge fill tags
+#   [telemetry-only, q-math untouched] + A3 corrected bootstrap / P3 / unresolved-reporting).
+#   ops/* + tools/* + PREREGISTERED_live_paper.md hashes below still hold as at launch.

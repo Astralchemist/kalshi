@@ -1,0 +1,17 @@
+=== TEST 1: known positive per-fill mean +0.5c (=$0.005/fill), 40 clusters x 50 fills ===
+  actual per-fill mean (data):   $0.00420  (0.420c/ct)
+  EVAL bootstrap:  mean=$0.21005  CI95=[$0.16113, $0.25822]  (16.113c .. 25.822c)
+  TEXTBOOK bootstrap: mean=$0.00420 CI95=[$0.00322, $0.00516]  (0.322c .. 0.516c)
+  -> EVAL CI covers true mean? False
+  -> EVAL CI width: $0.09708   TEXTBOOK width: $0.00194   ratio EVAL/TEXTBOOK = 50.00x
+  -> P1 gate (lo > +0.35c = $0.0035): EVAL says PASS, TEXTBOOK says FAIL
+
+=== TEST 2: known NEGATIVE per-fill mean -0.5c (should FAIL P1) ===
+  actual per-fill mean: $-0.00490 (-0.490c/ct)
+  EVAL:   CI95=[$41382845.32086,$55052095.52819] (4138284532.086c..5505209552.819c)  P1: PASS
+  TEXTBOOK: CI95=[$-0.00561,$-0.00422] (-0.561c..-0.422c)  P1: FAIL
+
+=== TEST 3: the SCALE question — what quantity is the EVAL CI actually measuring? ===
+  EVAL 'mean' from TEST1 = $0.2100. Total pnl in that dataset = $8.4019
+  If EVAL mean ~= total pnl -> it's measuring TOTAL $, and 'lo>0.35' is comparing $ to c (BUG).
+  If EVAL mean ~= $0.00420 (per-fill) -> it's correctly scaled.

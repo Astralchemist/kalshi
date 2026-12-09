@@ -1,7 +1,7 @@
 # PRE-REGISTERED: Live-Paper Three-Tier Capital Study (zero money), Dec 27 2026 verdict
 # STUDY ID: LP1 (LivePaper-1) | FROZEN: 2026-11-27, before launch of `kalshiP-paper`
 
-**This file, `papermaker.py`, and the deploy units are hash-frozen in `08-prereg/preregLP.sha256`
+**This file, `papermaker.py`, and the deploy units are hash-frozen in `studies/05-live-paper/preregLP.sha256`
 BEFORE the service starts. If any criterion fails on Dec 27, the default answer is NO REAL CAPITAL.
 If all pass, real capital is committed per the pre-stated mapping. No mid-study edits. Any bugfix
 that changes numerics requires a dated addendum below; cosmetic/ops fixes must be logged too.**
@@ -47,7 +47,7 @@ Both models consume the same gate-decision stream and maintain independent open-
 
 1. **MID300 basis** (comparability anchor w/ Study 4): entry yp vs mid(t+300±30s) — as before.
 2. **SETTLE basis** (realized-feel for daily binaries): position payoff by next-morning settled
-   `expiration_value` / market result fetched daily after settlement into datap/evALL.jsonl;
+   `expiration_value` / market result fetched daily after settlement into data/lp1/evALL.jsonl;
    maker entries pay zero fees (audit runs #22–26 verified KXHIGH quadratic multiplier=1,
    maker default 0). No exit transaction costs exist when holding to settle.
 Fee policy while paper mode: none charged anywhere (maker-free entry + settle-exit); any future
@@ -68,8 +68,8 @@ live-test capital-protection rules are calibrated right or over-frequently-tripp
   when available) so volatility clustering can be sliced post-hoc WITHOUT new hypothesis mining.
 
 ## Operations & integrity
-- Runner: `02-analysis/papermaker.py` runs as systemd user unit `deploy/kalshiP-paper.service`,
-  WorkingDirectory `%h/kalshi/datap`, append-only jsonl tapes: books.jsonl (1s poll, rec3-pick
+- Runner: `analysis/papermaker.py` runs as systemd user unit `ops/kalshiP-paper.service`,
+  WorkingDirectory `%h/kalshi/data/lp1`, append-only jsonl tapes: books.jsonl (1s poll, rec3-pick
   logic EXACTLY — top volume_24h_fp>0 plus center picks, n=10, refresh 1800s), trades.jsonl
   (poll every 8th cycle, dedup), decisions.jsonl (one row per NEW print: recv_ts_utc_ns local,
   full pre-trade book fields + mom60 + imb_t + ON flag — stamped BEFORE any fill ledger math),
@@ -78,10 +78,10 @@ live-test capital-protection rules are calibrated right or over-frequently-tripp
   Politeness: UA-tagged, unauthenticated public REST v2 endpoints only, linear-backoff on 429s.
 - End time: run continues to 2027-01-04 12:23 UTC regardless of verdict date (bonus NY-week tape);
   decision fixed at Dec 27 regardless.
-- Nightly EV fetch timer `deploy/kalshiP-ev.timer` → tools/fetch_ev_daily.sh appends settled
-  results to datap/evALL.jsonl; SETTLE-basis accounting resolves next morning, never intra-day.
+- Nightly EV fetch timer `ops/kalshiP-ev.timer` → tools/fetch_ev_daily.sh appends settled
+  results to data/lp1/evALL.jsonl; SETTLE-basis accounting resolves next morning, never intra-day.
 
-## THE FROZEN DEC-27 VERDICT (evaluation script: `08-prereg/prereg_eval_lp.py`, to be committed
+## THE FROZEN DEC-27 VERDICT (evaluation script: `studies/05-live-paper/prereg_eval_lp.py`, to be committed
 and sha-frozen together with everything else BEFORE first fills accrue; single scoring execution
 on **2026-12-27 after the morning evALL fetch completes (>14:00 UTC)**; output archived verbatim)
 
@@ -114,7 +114,7 @@ Real-order queue priority effects; sub-second OFF-switch latency performance; LI
 LIP ends Jan 1; treat as potential upside excluded from every number above).
 
 ## Hashes & amendments
-Frozen-at-launch file hashes: `08-prereg/preregLP.sha256`. Amendment log (dated, additive only):
+Frozen-at-launch file hashes: `studies/05-live-paper/preregLP.sha256`. Amendment log (dated, additive only):
 
 * **A1 (2026-11-27 ~14:40 UTC) — dashboard telemetry semantics only.** Neither hash-frozen numeric
   artifact changed (`papermaker.py`, `prereg_eval_lp.py`, units untouched; their sha256s still hold).
@@ -129,3 +129,35 @@ Frozen-at-launch file hashes: `08-prereg/preregLP.sha256`. Amendment log (dated,
   equals its commitment either way, so P4/worst-case logic in the frozen eval script is
   unchanged (its formulas already use these exact orientation terms).
 # AMENDMENT 2026-11-27 (pre-data, ~22min post-launch): added kalshiP-ev.service (timer's missing oneshot unit); no numeric changes
+
+* **A2 (2026-11-28 ~18:35 UTC) — boundary-strike / +1°F-wedge fill tags (TELEMETRY-ONLY).**
+  `papermaker.py` now writes four ADDITIVE fields on each fill row: `strike`, `dist_to_int`,
+  `is_boundary` (dist<0.26, i.e. within a quarter-degree of an integer), and `wedge_side`
+  (+1 = position gains if settlement ratchets +1°F vs the strike-implied level, −1 = pays for it,
+  0 = not boundary-adjacent). Rationale (finding 8 / CLOSER-lane #41): settled = obs-max +1°F is the
+  MODAL outcome (52.5%) and KXHIGH resolves strictly-greater, so integer-adjacent strikes are
+  mispriced by a market assuming a symmetric residual; LP1 has been on the PAYING side (LAX-82/MIA-77/
+  NY-57 blowups, run 42). The tags let the Dec-27 eval slice P1 by boundary vs non-boundary — a FREE
+  live test of the wedge hypothesis. **No gate, cap, fill-model, share, H, or P&L-orientation change:**
+  the `q` math (`want`, `q=min(...)`, `openTot`, `openEv`, heap push) is byte-identical to launch; tags
+  are computed before and written after the `q` computation. Verified: post-restart live fills carry the
+  tags with `q` unchanged; old rows lack the keys (readers use `.get()` defaults). `prereg_eval_lp.py`
+  gains a NON-VERDICT "BOUNDARY-WEDGE DIAGNOSTIC" readout (splits PROPT settle-basis by is_boundary /
+  wedge_side; explicitly labeled telemetry, not a P1–P6 gate). Authoritative hash: `preregLP_A2A3.sha256`.
+
+* **A3 (2026-11-28 ~18:35 UTC) — verdict-hygiene fixes B1/B2/B3 (corrections, dated).**
+  (a3a, B1) **Corrected the cluster-bootstrap CI.** The pre-A3 code rescaled the per-cluster per-fill
+  mean `e_i=S/n_i` by `S.sum()/e_i.sum()` (= mean cluster size ≈ 50), inflating the CI ~50× (self-test:
+  +0.5c/ct data → CI [16.1c,25.8c] vs correct [0.32c,0.52c]; −0.5c/ct data → CI **[$41M,$55M]**; see
+  `docs/raw-outputs/bootstrap_selftest_20261128.txt`). Replaced with a TEXTBOOK cluster-bootstrap of the
+  OVERALL per-fill mean (resample event-day clusters with replacement; each replicate recomputes
+  total$/total_fills). Same SEED (20261127) and NB (3000). NOTE: the P1 pass-gate already decided on the
+  POINT ESTIMATE `exp>=.35` (not `lo`), so this correction changes the *reported* CI to the correct scale
+  and makes the documented statistical gate actually sound; it does not alter the P1 decision rule.
+  (a3b, B2) **P3 is now COMPUTED** (it was in the frozen criteria but had no code path). Per tier, PROPT
+  settle-basis: fraction of UTC days-with-flow that are positive; PASS if ≥80%. Worst XMASWK day reported,
+  not a veto (per prereg). P3 is now part of the per-tier verdict (P1 ∧ P3 ∧ P4 ∧ global P5,P6).
+  (a3c, B3) **Unresolved-fill reporting added.** `unresolved` (counted but previously never shown) is now
+  printed with the specific unresolved tickers/events, plus a false-FAIL guard note: unresolved-at-eval
+  fills are excluded from P1's qtot/events counts, so if material the Dec-27 evALL fetch must be verified
+  complete before trusting a P1 FAIL. Authoritative hash: `preregLP_A2A3.sha256`.
