@@ -1,0 +1,12 @@
+[Unit]
+Description=Kalshi LP2 Window A CROSS-FAST engine (zero money, A4 study)
+After=network-online.target
+[Service]
+WorkingDirectory=%h/kalshi/data/lp2
+ExecStart=/usr/bin/python3 -I %h/kalshi/analysis/papermaker_v2.py A 604800 1.0 10 5
+StandardOutput=append:%h/kalshi/data/lp2/paperA.log
+StandardError=append:%h/kalshi/data/lp2/paperA.log
+Restart=always
+RestartSec=20
+[Install]
+WantedBy=default.target
