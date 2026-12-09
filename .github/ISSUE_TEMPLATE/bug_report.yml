@@ -1,0 +1,30 @@
+name: Bug report
+description: Something in the code, data pipeline or accounting is wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is wrong, and how did you find it?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Specific numbers, file paths, run numbers (see RUNS.md) and commands to reproduce.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+      description: Which studies, verdicts or numbers does it affect? Is any frozen artifact involved?
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: "`python3 -I tools/validate_data.py` passes (or the failure is part of this report)"
+        - label: The relevant `*.sha256` manifests verify (or the mismatch is part of this report)

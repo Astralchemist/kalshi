@@ -1,0 +1,31 @@
+name: Finding or hypothesis
+description: A result, structural discovery or hypothesis to test
+labels: [finding]
+body:
+  - type: textarea
+    id: claim
+    attributes:
+      label: Claim
+      description: The finding or hypothesis, stated so it could be falsified.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Evidence status
+      options:
+        - Exploratory (seen data, not evidence)
+        - Pre-registered and frozen, not yet scored
+        - Scored on sealed holdout
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Data window, code, run number, numbers with confidence intervals.
+  - type: textarea
+    id: next
+    attributes:
+      label: Next step
+      description: What would confirm or kill it? If it needs a new study, what would the prereg freeze?
