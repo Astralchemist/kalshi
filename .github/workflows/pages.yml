@@ -1,0 +1,40 @@
+name: Deploy charts to GitHub Pages
+
+# Publishes viz/charts.html (aggregate cell statistics only) as the project site.
+# The trade-level explorer (viz/index.html) is not published: it needs viz/data/trades.csv,
+# which is per-trade Kalshi data and is kept out of the repo under Kalshi's data terms.
+
+on:
+  push:
+    branches: [main]
+    paths: ["viz/charts.html", "viz/data/cells.csv", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build site
+        run: |
+          mkdir -p _site/data
+          cp viz/data/cells.csv _site/data/
+          sed 's#<a href="index.html">Open the table explorer →</a>#<a href="https://github.com/${{ github.repository }}">Code, data notes and full record on GitHub →</a>#' \
+            viz/charts.html > _site/index.html
+          grep -q 'github.com/${{ github.repository }}' _site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+      - id: deployment
+        uses: actions/deploy-pages@v4
