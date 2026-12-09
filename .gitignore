@@ -32,3 +32,8 @@ __pycache__/
 /data5
 /datap
 /datap2
+
+# build cache and local backup copies
+*.tsbuildinfo
+*.before-*
+*.py.new
