@@ -1,0 +1,52 @@
+=== SHADOW EXIT LAB | 2026-11-28 17:44 UTC ===
+data=/home/bob/kalshi/data/lp1
+α grid pre-committed BEFORE first run: [0.05, 0.1, 0.175, 0.25, 0.4]
+markets scored: all resolved so far; pending-ev markets skipped this pass: 20
+population preservation: deltas measure ONLY each triggered cohort (cross-at-snapshot prices + kalshi taker fees vs same-lot HOLD settles)
+HOLD ground truth re-tally: T600:$-44.63 T1000:$-59.30 T2500:$-185.98   TOTAL $-289.90
+
+     α  pockets     x_ct      x_pnl    x_fees      x_net    cohHOLD  Δ(net-hold)
+--------------------------------------------------------------------------------
+  0.05     1999     5189    +228.30     41.28    +187.03     +16.49      +170.54
+   0.1     1649     4075    +272.70     26.88    +245.82     +80.22      +165.60
+ 0.175      659     2973    +350.73      8.74    +341.99    -103.09      +445.09
+  0.25      635     2960    +348.20      8.50    +339.70     -96.60      +436.31
+   0.4      422     2704   -1740.83      0.79   -1741.62      -3.22     -1738.40
+
+-- biggest cohort swaps @α=0.05:  Δ(stop-net − hold) | tk | tier/band | x_net$ | fees$ | hold$ | ct | age_s_at_trig
+         +60.97  KXHIGHNY-26NOV27-B57.5     T2500/PROPT   +60.36   0.00    -0.61    61.0    8822
+         +40.00  KXHIGHNY-26NOV27-B57.5     T1000/PROPT   +39.60   0.00    -0.40    40.0    8822
+         +27.75  KXHIGHNY-26NOV27-B57.5     T2500/PROPT   +27.47   0.00    -0.28    27.8    7378
+         +20.18  KXHIGHNY-26NOV27-B57.5     T1000/PROPT   +19.98   0.00    -0.20    20.2    7670
+         +20.18  KXHIGHNY-26NOV27-B57.5     T2500/PROPT   +19.98   0.00    -0.20    20.2    7670
+         +20.00  KXHIGHNY-26NOV27-B57.5     T1000/SWEEP   +19.80   0.00    -0.20    20.0    8822
+-- biggest cohort swaps @α=0.1:  Δ(stop-net − hold) | tk | tier/band | x_net$ | fees$ | hold$ | ct | age_s_at_trig
+         +60.97  KXHIGHNY-26NOV27-B57.5     T2500/PROPT   +60.36   0.00    -0.61    61.0    8822
+         +40.00  KXHIGHNY-26NOV27-B57.5     T1000/PROPT   +39.60   0.00    -0.40    40.0    8822
+         +27.75  KXHIGHNY-26NOV27-B57.5     T2500/PROPT   +27.47   0.00    -0.28    27.8    7378
+         +20.18  KXHIGHNY-26NOV27-B57.5     T1000/PROPT   +19.98   0.00    -0.20    20.2    7670
+         +20.18  KXHIGHNY-26NOV27-B57.5     T2500/PROPT   +19.98   0.00    -0.20    20.2    7670
+         +20.00  KXHIGHNY-26NOV27-B57.5     T1000/SWEEP   +19.80   0.00    -0.20    20.0    8822
+-- biggest cohort swaps @α=0.175:  Δ(stop-net − hold) | tk | tier/band | x_net$ | fees$ | hold$ | ct | age_s_at_trig
+         +60.97  KXHIGHNY-26NOV27-B57.5     T2500/PROPT   +60.36   0.00    -0.61    61.0    8822
+         +40.00  KXHIGHNY-26NOV27-B57.5     T1000/PROPT   +39.60   0.00    -0.40    40.0    8822
+         +27.75  KXHIGHNY-26NOV27-B57.5     T2500/PROPT   +27.47   0.00    -0.28    27.8    7378
+         +20.18  KXHIGHNY-26NOV27-B57.5     T1000/PROPT   +19.98   0.00    -0.20    20.2    7670
+         +20.18  KXHIGHNY-26NOV27-B57.5     T2500/PROPT   +19.98   0.00    -0.20    20.2    7670
+         +20.00  KXHIGHNY-26NOV27-B57.5     T1000/SWEEP   +19.80   0.00    -0.20    20.0    8822
+-- biggest cohort swaps @α=0.25:  Δ(stop-net − hold) | tk | tier/band | x_net$ | fees$ | hold$ | ct | age_s_at_trig
+         +60.97  KXHIGHNY-26NOV27-B57.5     T2500/PROPT   +60.36   0.00    -0.61    61.0    8822
+         +40.00  KXHIGHNY-26NOV27-B57.5     T1000/PROPT   +39.60   0.00    -0.40    40.0    8822
+         +27.75  KXHIGHNY-26NOV27-B57.5     T2500/PROPT   +27.47   0.00    -0.28    27.8    7378
+         +20.18  KXHIGHNY-26NOV27-B57.5     T1000/PROPT   +19.98   0.00    -0.20    20.2    7670
+         +20.18  KXHIGHNY-26NOV27-B57.5     T2500/PROPT   +19.98   0.00    -0.20    20.2    7670
+         +20.00  KXHIGHNY-26NOV27-B57.5     T1000/SWEEP   +19.80   0.00    -0.20    20.0    8822
+-- biggest cohort swaps @α=0.4:  Δ(stop-net − hold) | tk | tier/band | x_net$ | fees$ | hold$ | ct | age_s_at_trig
+         -80.00  KXHIGHNY-26NOV27-B57.5     T2500/PROPT   -78.40   0.00    +1.60    80.0   50338
+         -80.00  KXHIGHNY-26NOV27-B57.5     T2500/PROPT   -78.40   0.00    +1.60    80.0   48632
+         -80.00  KXHIGHNY-26NOV27-B57.5     T2500/PROPT   -78.40   0.00    +1.60    80.0   47737
+         -79.80  KXHIGHNY-26NOV27-B57.5     T2500/SWEEP   -78.20   0.00    +1.60    79.8   51723
+         -78.00  KXHIGHNY-26NOV27-B57.5     T2500/PROPT   -76.44   0.00    +1.56    78.0   51723
+         -77.99  KXHIGHNY-26NOV27-B57.5     T2500/PROPT   -76.43   0.00    +1.56    78.0   52177
+
+NOT EVIDENCE for criteria; exploration-only telemetry feeding future Phase-B exit-arm design. Live engine remains hash-frozen.

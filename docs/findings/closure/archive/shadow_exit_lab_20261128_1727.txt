@@ -1,5 +1,5 @@
 === SHADOW EXIT LAB | 2026-11-28 17:35 UTC ===
-data=/home/bob/kalshi/datap
+data=/home/bob/kalshi/data/lp1
 α grid pre-committed BEFORE first run: [0.05, 0.1, 0.175, 0.25, 0.4]
 markets scored: all resolved so far; pending-ev markets skipped this pass: 20
 population preservation: deltas measure ONLY each triggered cohort (cross-at-snapshot prices + kalshi taker fees vs same-lot HOLD settles)
