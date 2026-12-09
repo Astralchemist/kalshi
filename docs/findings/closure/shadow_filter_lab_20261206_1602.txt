@@ -1,0 +1,52 @@
+[16:02:35] books: 436,056 rows / 30 markets
+[16:02:35] fills (CROSS30): 7,083
+=== SHADOW FILTER LAB | 2026-12-06 16:02 UTC | data=/home/bob/kalshi/data/lp2
+model=CROSS30  SP_MIN=2.0c  Q_MIN=2.0  CITY_ALLOW=['KXHIGHAUS', 'KXHIGHLAX']
+EXPLORATORY — spent Window-A tape, not evidence.
+
+--- cohort vs rest, at 0c slippage ---
+  COHORT (maker+touch+wide+not1.00)  n= 1558  ct=  2834.6  net=$   46.00  c/ct=  1.623  unres=0
+  REST                               n= 5062  ct=  9026.0  net=$  -13.19  c/ct= -0.146  unres=0
+
+--- cohort + extra cuts (0c slip) ---
+  + size>=Q_MIN                      n=  499  ct=  1944.1  net=$   31.31  c/ct=  1.611  unres=0
+  + city in allow                    n= 1114  ct=  2185.1  net=$   42.48  c/ct=  1.944  unres=0
+  + mom agrees                       n=   47  ct=    48.6  net=$    0.72  c/ct=  1.486  unres=0
+  + size+city                        n=  389  ct=  1571.3  net=$   29.07  c/ct=  1.850  unres=0
+  + size+city+mom (ALL)              n=    5  ct=    14.3  net=$    0.11  c/ct=  0.770  unres=0
+
+--- SLIP SWEEP on cohort ---
+  cohort @ 0c slip                   n= 1558  ct=  2834.6  net=$   46.00  c/ct=  1.623  unres=0
+  cohort @ 1c slip                   n= 1558  ct=  2834.6  net=$   17.81  c/ct=  0.628  unres=0
+  cohort @ 2c slip                   n= 1558  ct=  2834.6  net=$  -10.33  c/ct= -0.364  unres=0
+  cohort @ 3c slip                   n= 1558  ct=  2834.6  net=$  -38.43  c/ct= -1.356  unres=0
+
+--- SLIP SWEEP on cohort+size+city ---
+  size+city @ 0c slip                n=  389  ct=  1571.3  net=$   29.07  c/ct=  1.850  unres=0
+  size+city @ 1c slip                n=  389  ct=  1571.3  net=$   13.53  c/ct=  0.861  unres=0
+  size+city @ 2c slip                n=  389  ct=  1571.3  net=$   -1.98  c/ct= -0.126  unres=0
+  size+city @ 3c slip                n=  389  ct=  1571.3  net=$  -17.48  c/ct= -1.112  unres=0
+
+--- SLIP SWEEP on cohort + exit-spread>=EXIT_SP_MIN ---
+  cohort+exitsp>=3 @ 0c slip         n=  460  ct=   770.4  net=$   28.27  c/ct=  3.669  unres=0
+  cohort+exitsp>=3 @ 1c slip         n=  460  ct=   770.4  net=$   20.58  c/ct=  2.671  unres=0
+  cohort+exitsp>=3 @ 2c slip         n=  460  ct=   770.4  net=$   12.90  c/ct=  1.674  unres=0
+  cohort+exitsp>=3 @ 3c slip         n=  460  ct=   770.4  net=$    5.23  c/ct=  0.679  unres=0
+
+--- cohort by city (0c slip) ---
+  KXHIGHAUS                          n=  500  ct=   830.4  net=$   23.55  c/ct=  2.836  unres=0
+  KXHIGHCHI                          n=   59  ct=    97.3  net=$    0.43  c/ct=  0.438  unres=0
+  KXHIGHLAX                          n=  614  ct=  1354.7  net=$   18.93  c/ct=  1.397  unres=0
+  KXHIGHNY                           n=  361  ct=   505.2  net=$    2.70  c/ct=  0.534  unres=0
+  KXHIGHTATL                         n=   24  ct=    47.0  net=$    0.39  c/ct=  0.832  unres=0
+
+--- cohort by price bucket (0c slip) ---
+  <.15                               n=   21  ct=    33.9  net=$    0.41  c/ct=  1.217  unres=0
+  .15-.35                            n=  232  ct=   427.0  net=$    4.20  c/ct=  0.985  unres=0
+  .35-.65                            n=  722  ct=  1217.6  net=$    7.24  c/ct=  0.594  unres=0
+  .65-.85                            n=  310  ct=   445.5  net=$   21.01  c/ct=  4.716  unres=0
+  >.85                               n=  273  ct=   710.6  net=$   13.13  c/ct=  1.848  unres=0
+
+--- cohort volume / feasibility ---
+  cohort ct=2835 over 19.5h -> 145.6 ct/h -> 24459 ct/7d (P1 floor 8000)
+  cohort share of fills: 22.0%
